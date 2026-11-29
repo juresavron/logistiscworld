@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { build } from 'esbuild';
 import { catalogData } from './catalog-data.mjs';
-import server from '../dist/server/server.js';
+const { default: server } = await import(process.argv.includes('--worker') ? '../dist/server/index.js' : '../dist/server/server.js');
 const compiled = await build({stdin:{contents:'export * from "./src/i18n/editions"; export * from "./src/domain/search";',resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',write:false});
 const { editions, searchCompanies, normalizeSloveniaSearch } = await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'));
 const companies = await catalogData();
@@ -63,8 +63,10 @@ try {
   // Parallel SSR requests must never inherit another edition's language.
   const parallel=await Promise.all(editions.map(async edition=>({edition,html:await(await server.fetch(new Request(edition.origin+'/'))).text()})));
   for(const {edition,html} of parallel) assert.ok(html.includes(`<html lang="${edition.locale}">`));
-  const old=await server.fetch(new Request('https://logisticsworld.eu/blog/shipping-through-koper?source=old'));
-  assert.equal(old.status,301);assert.equal(old.headers.get('location'),editions[0].origin+'/blog/shipping-through-koper?source=old');
+  for (const path of ['/', '/sitemap.xml', '/blog/shipping-through-koper?source=old']) {
+    const old=await server.fetch(new Request('https://logisticsworld.eu'+path));
+    assert.equal(old.status,301);assert.equal(old.headers.get('location'),editions[0].origin+path);
+  }
   for(const edition of editions) {
     const alias=await server.fetch(new Request(edition.origin.replace('https://','https://www.')+'/blog'));
     assert.equal(alias.status,301);assert.equal(alias.headers.get('location'),edition.origin+'/blog');
