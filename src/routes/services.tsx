@@ -1,3 +1,4 @@
+import { settingsFromMatches } from "../i18n/editions";
 import { pageHead } from "../domain/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
@@ -6,7 +7,7 @@ import { ServiceIcon } from "../components/ui";
 import { services } from "../domain/company";
 import { FeaturedPartner } from "../components/featured-partner";
 export const Route = createFileRoute("/services")({
-  head: () => pageHead('Freight Forwarding & Logistics Services in Slovenia', 'Explore freight forwarding, road transport, sea and air freight, customs clearance, and warehousing services from Slovenian providers.', '/services'),
+  head: ({ matches }) => pageHead('Freight Forwarding & Logistics Services in Slovenia', 'Explore freight forwarding, road transport, sea and air freight, customs clearance, and warehousing services from Slovenian providers.', '/services', settingsFromMatches(matches),),
   component: () => (
     <PublicLayout>
       <div className="wrap section">

@@ -1,0 +1,76 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { build } from 'esbuild';
+import { catalogData } from './catalog-data.mjs';
+import server from '../dist/server/server.js';
+const compiled = await build({stdin:{contents:'export * from "./src/i18n/editions"; export * from "./src/domain/search";',resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',write:false});
+const { editions, searchCompanies, normalizeSloveniaSearch } = await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'));
+const companies = await catalogData();
+const originalFetch = globalThis.fetch;
+process.env.CATALOG_SUPABASE_URL='https://catalog.supabase.co';
+process.env.CATALOG_SUPABASE_PUBLISHABLE_KEY='sb_publishable_test';
+process.env.PUBLIC_INDEXING_ENABLED='true';
+globalThis.fetch = async (input, init) => {
+  const url = new URL(typeof input === 'string' ? input : input.url);
+  assert.equal(url.origin,'https://catalog.supabase.co');
+  if (url.pathname === '/rest/v1/rpc/search_companies') return Response.json(searchCompanies(companies,normalizeSloveniaSearch(JSON.parse(init.body).p_search),12));
+  if (url.pathname === '/rest/v1/company_publications') {
+    const slug=url.searchParams.get('slug');
+    return Response.json(slug ? companies.filter(company=>company.slug===slug.slice(3)).map(payload=>({payload})) : companies.map(company=>({slug:company.slug,published_at:'2026-11-22T12:00:00Z',services:company.services,offices:company.offices})));
+  }
+  throw Error('Unexpected database request: '+url);
+};
+fs.mkdirSync('work/edition-audit',{recursive:true});
+const results=[];
+try {
+  for (const edition of editions) {
+    const map=await server.fetch(new Request(edition.origin+'/sitemap.xml'));
+    assert.equal(map.status,200);
+    const xml=await map.text();
+    const urls=[...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(match=>match[1]);
+    assert.equal(urls.length,45);
+    assert.equal((xml.match(/<image:image>/g)||[]).length,4);
+    for (const other of editions) assert.ok(xml.includes(`hreflang="${other.locale}"`));
+    for (const [index,url] of urls.entries()) {
+      assert.equal(new URL(url).origin,edition.origin);
+      const response=await server.fetch(new Request(url));
+      assert.equal(response.status,200,url);
+      const html=await response.text();
+      assert.ok(html.includes(`<html lang="${edition.locale}">`),url+': language');
+      assert.ok(html.includes(`rel="canonical" href="${url}"`),url+': canonical');
+      assert.ok(html.includes('content="index, follow"'),url+': indexability');
+      assert.equal((html.match(/<title>/g)||[]).length,1,url+': one title');
+      assert.ok(html.includes('<main id="main-content">'),url+': public page rendered without the root error boundary');
+      assert.equal(response.headers.get('Content-Language'),edition.locale);
+      if (edition.locale !== 'en') {
+        const messages=JSON.parse(fs.readFileSync(`src/i18n/messages/${edition.locale}.json`,'utf8'));
+        const corpus=JSON.parse(fs.readFileSync('src/i18n/corpus.json','utf8'));
+        for(const key of corpus) assert.ok(typeof messages[key]==='string' && messages[key].trim(),`${edition.locale}: missing translation for ${key}`);
+      }
+      if (edition.locale !== 'en' && new URL(url).pathname !== '/companies/mediasped') assert.ok(!html.includes('<title>Freight Forwarders in Slovenia | LogisticsWorld</title>'),url+': translated title');
+      if (new URL(url).pathname.startsWith('/blog/')) {
+        const schema=[...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(match=>JSON.parse(match[1])).find(value=>value['@type']==='BlogPosting');
+        assert.equal(schema.inLanguage,edition.locale);
+        assert.equal(schema.mainEntityOfPage,url);
+        assert.equal(new URL(schema.image).origin,edition.origin);
+        assert.ok(html.includes('<img src="/assets/blog-')||html.includes('<img src="/assets/koper-'),url+': photograph');
+      }
+      fs.writeFileSync(`work/edition-audit/${edition.locale}-${index}.html`,html);
+      results.push({locale:edition.locale,url,status:response.status});
+    }
+    console.log(`PASS ${edition.locale}: 45 indexable pages, four illustrated blogs, canonical URLs and hreflang`);
+  }
+  // Parallel SSR requests must never inherit another edition's language.
+  const parallel=await Promise.all(editions.map(async edition=>({edition,html:await(await server.fetch(new Request(edition.origin+'/'))).text()})));
+  for(const {edition,html} of parallel) assert.ok(html.includes(`<html lang="${edition.locale}">`));
+  const old=await server.fetch(new Request('https://logisticsworld.eu/blog/shipping-through-koper?source=old'));
+  assert.equal(old.status,301);assert.equal(old.headers.get('location'),editions[0].origin+'/blog/shipping-through-koper?source=old');
+  for(const edition of editions) {
+    const alias=await server.fetch(new Request(edition.origin.replace('https://','https://www.')+'/blog'));
+    assert.equal(alias.status,301);assert.equal(alias.headers.get('location'),edition.origin+'/blog');
+  }
+  const preview=await server.fetch(new Request('https://unapproved.example/'));
+  assert.ok((await preview.text()).includes('noindex, follow'));
+  fs.writeFileSync('work/edition-audit/results.json',JSON.stringify(results,null,2));
+  console.log(`PASS ${results.length} public pages; concurrent language isolation, aliases and preview exclusions`);
+} finally {globalThis.fetch=originalFetch;delete process.env.CATALOG_SUPABASE_URL;delete process.env.CATALOG_SUPABASE_PUBLISHABLE_KEY;delete process.env.PUBLIC_INDEXING_ENABLED;}

@@ -1,3 +1,4 @@
+import { editionForHost } from "../i18n/editions";
 import { blogPosts } from "../data/blog";
 import { serviceIds } from "./company";
 
@@ -19,9 +20,10 @@ export function parseReferralSource(params: URLSearchParams): ReferralSource | n
 export function quoteReferralHref(source: ReferralSource) {
   return `/go/mediasped?${new URLSearchParams({ placement: source.placement, content: source.content })}`;
 }
-export function mediaspedQuoteDestination(source: ReferralSource) {
+export function mediaspedQuoteDestination(source: ReferralSource, hostname = "logisticsworld.eu") {
   const url = new URL("https://mediasped.com/en/request-quote/");
   url.searchParams.set("utm_source", "logisticsworld.eu");
+  url.searchParams.set("utm_term", editionForHost(hostname)?.locale ?? "en");
   url.searchParams.set("utm_medium", "referral");
   url.searchParams.set("utm_campaign", "featured-partner");
   url.searchParams.set("utm_content", `${source.placement}:${source.content}`);
@@ -39,8 +41,8 @@ export function handleQuoteReferral(request: Request, analytics?: ReferralAnalyt
   const prefetch = /prefetch|prerender/i.test(`${request.headers.get("purpose") ?? ""} ${request.headers.get("sec-purpose") ?? ""}`);
   if (request.method === "GET" && !prefetch) {
     try {
-      analytics?.writeDataPoint({ indexes: ["mediasped"], blobs: [source.placement === "verification" ? "verification" : "quote_handoff", source.placement, source.content], doubles: [1] });
+      analytics?.writeDataPoint({ indexes: ["mediasped"], blobs: [source.placement === "verification" ? "verification" : "quote_handoff", source.placement, source.content, new URL(request.url).hostname, editionForHost(new URL(request.url).hostname)?.locale ?? "en"], doubles: [1] });
     } catch { console.warn("Referral analytics unavailable"); }
   }
-  return new Response(null, { status: 302, headers: { ...headers, Location: mediaspedQuoteDestination(source) } });
+  return new Response(null, { status: 302, headers: { ...headers, Location: mediaspedQuoteDestination(source, new URL(request.url).hostname) } });
 }

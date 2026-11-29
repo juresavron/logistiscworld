@@ -1,7 +1,9 @@
+import { useEdition } from "../i18n/context";
+import { translate } from "../i18n/editions";
+import { blogImage } from "../data/blog-images";
 import { Link } from "@tanstack/react-router";
-import { ArrowDown, ArrowLeft, ArrowUpRight, ClipboardList, Container, Ship } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUpRight, Ship } from "lucide-react";
 import { useState } from "react";
-import harbourImage from "../assets/koper-harbour.jpg";
 import { blogPosts, formatBlogDate, readingMinutes, type BlogCategory, type BlogPost } from "../data/blog";
 import { emptySearch } from "../domain/search";
 import { siteOrigin } from "../domain/seo";
@@ -9,15 +11,16 @@ import { FeaturedPartner } from "./featured-partner";
 import { DiscoveryLinks } from "./discovery";
 
 function BlogArtwork({ post, eager = false }: { post: BlogPost; eager?: boolean }) {
-  const Icon = post.artwork === "containers" ? Container : ClipboardList;
-  return <div className={`blog-artwork blog-artwork--${post.artwork}`} aria-hidden="true">
-    {post.artwork === "port" ? <img src={harbourImage} alt="" loading={eager ? "eager" : "lazy"} width="1200" height="800" /> : <><div className="blog-artwork-lines"/><Icon size={90} strokeWidth={1}/><span>{post.artwork === "containers" ? "FCL / LCL" : "THE SHIPMENT BRIEF"}</span></>}
-    <span className="blog-artwork-label">LOGISTICSWORLD / FIELD NOTES</span>
-  </div>;
+  const image = blogImage(post);
+  return <figure className={`blog-artwork blog-artwork--${post.artwork}`}>
+    <img src={image.src} alt={image.alt} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"} decoding="async" width={image.width} height={image.height}/>
+    <span className="blog-artwork-label" aria-hidden="true">LOGISTICSWORLD / FIELD NOTES</span>
+  </figure>;
 }
 
 function PostMeta({ post }: { post: BlogPost }) {
-  return <div className="blog-meta"><span>{post.category}</span><span aria-hidden="true">/</span><time dateTime={post.publishedAt}>{formatBlogDate(post.publishedAt)}</time><span aria-hidden="true">/</span><span>{readingMinutes(post)} min read</span></div>;
+  const { edition } = useEdition();
+  return <div className="blog-meta"><span>{post.category}</span><span aria-hidden="true">/</span><time dateTime={post.publishedAt}>{formatBlogDate(post.publishedAt, edition.locale)}</time><span aria-hidden="true">/</span><span>{readingMinutes(post)} min read</span></div>;
 }
 
 function BlogCard({ post, featured = false }: { post: BlogPost; featured?: boolean }) {
@@ -46,22 +49,26 @@ function DirectoryCallout() {
 }
 
 export function BlogArticle({ post }: { post: BlogPost }) {
+  const { edition, messages } = useEdition();
+  const siteOrigin = edition.origin;
+  const image = blogImage(post);
   const related = blogPosts.filter(article => article.slug !== post.slug).slice(0, 2);
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
-    headline: post.title,
-    description: post.description,
+    headline: translate(post.title, messages),
+    description: translate(post.description, messages),
     datePublished: `${post.publishedAt}T00:00:00+01:00`,
     author: { "@type": "Organization", name: "LogisticsWorld", url: siteOrigin },
     publisher: { "@type": "Organization", name: "LogisticsWorld", url: siteOrigin },
     mainEntityOfPage: `${siteOrigin}/blog/${post.slug}`,
-    inLanguage: "en",
-    articleSection: post.category,
+    inLanguage: edition.locale,
+    image: new URL(image.src, siteOrigin).href,
+    articleSection: translate(post.category, messages),
   };
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}/>
-    <article className="blog-article"><header className="wrap blog-article-header"><Link className="blog-back" to="/blog"><ArrowLeft size={16}/> All guides</Link><PostMeta post={post}/><h1>{post.title}</h1><p className="blog-standfirst">{post.description}</p><span className="blog-byline">By LogisticsWorld</span><BlogArtwork post={post} eager/></header>
+    <article className="blog-article"><header className="wrap blog-article-header"><Link className="blog-back" to="/blog"><ArrowLeft size={16}/> All guides</Link><PostMeta post={post}/><h1>{post.title}</h1><p className="blog-standfirst">{post.description}</p><span className="blog-byline">By LogisticsWorld</span><BlogArtwork post={post} eager/>{post.artwork === "port" && <p className="blog-photo-credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:MSC_HARMONY_III_(container_ship,_2006)_in_Port_Koper_(SIKOP,_2024).jpg">Petar Milošević</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Cropped.</p>}</header>
       <div className="wrap blog-reading-layout"><aside className="blog-contents" aria-label="In this guide"><span className="eyebrow">IN THIS GUIDE</span><nav>{post.sections.map((section, index) => <a key={section.id} href={`#${section.id}`}><span>0{index + 1}</span>{section.title}</a>)}</nav><div className="blog-contents-note"><Ship size={22}/><p>Practical knowledge.<br/>Direct connections.</p></div></aside><div className="blog-prose"><div className="blog-takeaway"><span className="eyebrow">THE TAKEAWAY</span><p>{post.takeaway}</p></div>{post.sections.map(section => <section id={section.id} key={section.id}><h2>{section.title}</h2>{section.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}{section.items && <ul>{section.items.map(item => <li key={item}>{item}</li>)}</ul>}</section>)}<section className="blog-sources" aria-labelledby="sources-heading"><h2 id="sources-heading">Sources & further reading</h2><ul>{post.sources.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label} <ArrowUpRight size={14}/><span className="sr-only"> (opens in a new tab)</span></a></li>)}</ul></section></div></div>
     </article><DiscoveryLinks/>
     <div className="wrap featured-partner-wrap"><FeaturedPartner source={{placement:"blog",content:post.slug}}/></div><section className="wrap blog-related" aria-labelledby="related-guides-title"><div className="blog-section-heading"><div><span className="eyebrow">KEEP EXPLORING</span><h2 id="related-guides-title">More for the journey.</h2></div><Link className="blog-read-link" to="/blog">All guides <ArrowUpRight size={18}/></Link></div><div className="blog-grid">{related.map(article => <BlogCard key={article.slug} post={article}/>)}</div></section><DirectoryCallout/>

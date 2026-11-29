@@ -20,4 +20,5 @@ jobs:
       - run: npm run check
       - run: npm run smoke:database
       - run: node scripts/smoke.mjs
+      - run: node scripts/smoke-editions.mjs
       - run: npm run deploy:check

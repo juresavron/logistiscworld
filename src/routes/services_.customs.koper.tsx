@@ -1,3 +1,4 @@
+import { settingsFromMatches } from "../i18n/editions";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { PublicLayout } from "../components/layout";
 import { Directory } from "../components/directory";
@@ -7,7 +8,7 @@ import { getDirectory } from "../server/catalog";
 import { pageHead } from "../domain/seo";
 export const Route = createFileRoute("/services_/customs/koper")({
   loader: async () => { const result = await getDirectory({ data: { city: "Koper", services: ["customs"] } }); if (!result.total) throw notFound(); return result; },
-  head: () => pageHead("Customs Clearance in Koper, Slovenia", "Find customs clearance services in Koper. Compare local providers, prepare your shipment documents and contact a company about import, export or transit.", "/services/customs/koper"),
+  head: ({ matches }) => pageHead("Customs Clearance in Koper, Slovenia", "Find customs clearance services in Koper. Compare local providers, prepare your shipment documents and contact a company about import, export or transit.", "/services/customs/koper", settingsFromMatches(matches),),
   component: Page,
 });
 function Page() {

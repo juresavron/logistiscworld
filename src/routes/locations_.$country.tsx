@@ -1,3 +1,4 @@
+import { settingsFromMatches } from "../i18n/editions";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { normalizeSloveniaSearch } from "../domain/search";
 import { PublicLayout } from "../components/layout";
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/locations_/$country")({
     if (!result.total) throw notFound();
     return { location, result };
   },
-  head: ({ loaderData }) => loaderData ? pageHead(loaderData.location.title, loaderData.location.description, `/locations/${loaderData.location.slug}`) : {},
+  head: ({ loaderData, matches }) => loaderData ? pageHead(loaderData.location.title, loaderData.location.description, `/locations/${loaderData.location.slug}`, settingsFromMatches(matches),) : {},
   component: Page,
 });
 function Page() {

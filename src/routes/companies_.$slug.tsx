@@ -1,3 +1,5 @@
+import { useEdition } from "../i18n/context";
+import { settingsFromMatches } from "../i18n/editions";
 import { pageHead } from "../domain/seo";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { getCompany, getDirectory } from "../server/catalog";
@@ -12,15 +14,17 @@ export const Route = createFileRoute("/companies_/$slug")({
     const related = await getDirectory({ data: { services: c.services } });
     return { company: c, similar: related.companies.filter(company => company.id !== c.id).slice(0, 3) };
   },
-  head: ({ loaderData }) => loaderData ? pageHead(
+  head: ({ loaderData, matches }) => loaderData ? pageHead(
     `${loaderData.company.name} | Logistics in Slovenia`,
     loaderData.company.summary,
-    `/companies/${loaderData.company.slug}`,
+    `/companies/${loaderData.company.slug}`, settingsFromMatches(matches),
   ) : {},
   component: Page,
 });
 function Page() {
   const data = Route.useLoaderData(), company = data.company;
+  const { edition } = useEdition();
+  const siteOrigin = edition.origin;
   return (
     <PublicLayout>
       <BreadcrumbTrail items={[{name:"Company directory",path:"/companies"},{name:company.name,path:`/companies/${company.slug}`}]}/>

@@ -10,7 +10,21 @@
   "analytics_engine_datasets": [{ "binding": "REFERRALS", "dataset": "logisticsworld_referrals" }],
   "routes": [
     { "pattern": "logisticsworld.eu", "custom_domain": true },
-    { "pattern": "www.logisticsworld.eu", "custom_domain": true }
+    { "pattern": "www.logisticsworld.eu", "custom_domain": true },
+    { "pattern": "freightforwarderslovenia.eu", "custom_domain": true },
+    { "pattern": "www.freightforwarderslovenia.eu", "custom_domain": true },
+    { "pattern": "spedition-slowenien.eu", "custom_domain": true },
+    { "pattern": "www.spedition-slowenien.eu", "custom_domain": true },
+    { "pattern": "spedizionieri-slovenia.eu", "custom_domain": true },
+    { "pattern": "www.spedizionieri-slovenia.eu", "custom_domain": true },
+    { "pattern": "szallitmanyozas-szlovenia.eu", "custom_domain": true },
+    { "pattern": "www.szallitmanyozas-szlovenia.eu", "custom_domain": true },
+    { "pattern": "spedice-slovinsko.eu", "custom_domain": true },
+    { "pattern": "www.spedice-slovinsko.eu", "custom_domain": true },
+    { "pattern": "spedicia-slovinsko.eu", "custom_domain": true },
+    { "pattern": "www.spedicia-slovinsko.eu", "custom_domain": true },
+    { "pattern": "spedycja-slowenia.eu", "custom_domain": true },
+    { "pattern": "www.spedycja-slowenia.eu", "custom_domain": true }
   ],
   "observability": { "enabled": true }
 }

@@ -1,19 +1,23 @@
-export const siteOrigin = "https://logisticsworld.eu";
+import { defaultSettings, editions, translate, type EditionSettings } from "../i18n/editions";
+export const siteOrigin = editions[0].origin;
 
-export function pageHead(title: string, description: string, path: string) {
-  const url = new URL(path, siteOrigin).href;
+export function pageHead(title: string, description: string, path: string, settings: EditionSettings = defaultSettings) {
+  const { edition, messages } = settings;
+  title = translate(`${title} | LogisticsWorld`, messages);
+  description = translate(description, messages);
+  const url = new URL(path, edition.origin).href;
   return {
     meta: [
-      { title: `${title} | LogisticsWorld` },
+      { title: title },
       { name: "description", content: description },
-      { property: "og:title", content: `${title} | LogisticsWorld` },
+      { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:url", content: url },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "LogisticsWorld" },
       { name: "twitter:card", content: "summary" },
     ],
-    links: [{ rel: "canonical", href: url }],
+    links: [{ rel: "canonical", href: url }, ...editions.map(alternate => ({ rel: "alternate", hrefLang: alternate.locale, href: new URL(path, alternate.origin).href })), { rel: "alternate", hrefLang: "x-default", href: new URL(path, editions[0].origin).href }],
   };
 }
 

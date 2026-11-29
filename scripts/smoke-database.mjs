@@ -8,7 +8,7 @@ import { catalogData } from './catalog-data.mjs';
 const db = new PGlite();
 const originalFetch = globalThis.fetch;
 const admin = '11111111-1111-4111-8111-111111111111';
-const origin = 'https://logisticsworld.eu';
+const origin = 'https://freightforwarderslovenia.eu';
 let cookie = '', setCookie = '', networkCalls = 0, claims = admin, failSitemap = false;
 const catalog = await catalogData();
 const company = catalog.find(company=>company.id==='si-mediasped');
@@ -110,7 +110,7 @@ try {
   for(const url of sitemapUrls) { const loaded=await page(new URL(url).pathname);assert.equal(loaded.response.status,200,url);assert.ok(loaded.html.includes('content="index, follow"'),url+' is indexable'); }
   const preview=await server.fetch(new Request('https://preview.example/sitemap.xml'));assert.equal(preview.status,404);
   const previewHome=await server.fetch(new Request('https://preview.example/'));assert.ok((await previewHome.text()).includes('content="noindex, follow"'));
-  const robots=await page('/robots.txt');assert.ok(robots.html.includes('Sitemap: https://logisticsworld.eu/sitemap.xml'));
+  const robots=await page('/robots.txt');assert.ok(robots.html.includes('Sitemap: https://freightforwarderslovenia.eu/sitemap.xml'));
   const sitemapHead=await server.fetch(new Request(origin+'/sitemap.xml',{method:'HEAD'}));assert.equal(sitemapHead.status,200);assert.equal((await sitemapHead.text()).length,0);
   failSitemap=true;const unavailableMap=await page('/sitemap.xml');assert.equal(unavailableMap.response.status,503);assert.equal(unavailableMap.response.headers.get('cache-control'),'no-store');assert.ok(!unavailableMap.html.includes('<loc>'));failSitemap=false;
   let submissionPage=await page('/submit-company');
@@ -145,7 +145,7 @@ try {
   await assert.rejects(()=>call('saveCompany',{draft:privateDraft,expectedVersion:1,publish:false}));
   await assert.rejects(()=>call('saveCompany',{draft:privateDraft,expectedVersion:3,publish:false},'POST','https://other.test'));
   await call('archiveCompany',{id:company.id,expectedVersion:3});
-  const archivedSitemap=await page('/sitemap.xml');assert.ok(!archivedSitemap.html.includes('<loc>https://logisticsworld.eu/companies/mediasped</loc>'),'Archival removes profiles from the live sitemap');
+  const archivedSitemap=await page('/sitemap.xml');assert.ok(!archivedSitemap.html.includes('<loc>https://freightforwarderslovenia.eu/companies/mediasped</loc>'),'Archival removes profiles from the live sitemap');
   loaded=await page('/companies/mediasped'); assert.equal(loaded.response.status,404);
   loaded=await page('/blog/shipping-through-koper'); assert.ok(!loaded.html.includes('Featured logistics partner: Mediašped'),'Archived partner is absent from blog promotions');
   loaded=await page('/'); assert.ok(!loaded.html.includes('href="/companies/mediasped"'),'Archived company is absent from homepage');
