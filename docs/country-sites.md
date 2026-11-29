@@ -2,6 +2,8 @@
 
 The same 25 Slovenian company profiles are presented in seven languages. Each edition has its own canonical origin, XML sitemap, HTML language, translated metadata, reciprocal language alternatives, and server-rendered public content. All four blog guides have a photograph, translated alternative text and article structured data with the appropriate language and image URL.
 
+Sitemaps use indented URL entries with location, available modification dates, change frequency, priority and blog images. Reciprocal language alternatives remain in HTML page heads; omitting XHTML child elements from the sitemap preserves the browser's native XML tree display.
+
 | Language | Canonical origin |
 | --- | --- |
 | English | https://freightforwarderslovenia.eu |
