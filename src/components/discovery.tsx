@@ -1,3 +1,5 @@
+import { useEdition } from "../i18n/context";
+import { translate } from "../i18n/editions";
 import { Link } from "@tanstack/react-router";
 import { jsonLd, siteOrigin } from "../domain/seo";
 import { locations } from "../data/locations";
@@ -11,8 +13,10 @@ export function DiscoveryLinks() {
   </nav></section>;
 }
 export function BreadcrumbTrail({ items }: { items: { name: string; path: string }[] }) {
+  const { edition, messages } = useEdition();
+  const siteOrigin = edition.origin;
   return <div className="wrap seo-breadcrumbs"><nav aria-label="Breadcrumb"><a href="/">Slovenia logistics</a>{items.map(item => <span key={item.path}><span aria-hidden="true"> / </span><a href={item.path}>{item.name}</a></span>)}</nav>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ name: "Slovenia logistics", path: "/" }, ...items].map((item, index) => ({ "@type": "ListItem", position: index + 1, name: item.name, item: siteOrigin + item.path })) }) }}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ name: "Slovenia logistics", path: "/" }, ...items].map((item, index) => ({ "@type": "ListItem", position: index + 1, name: translate(item.name, messages), item: siteOrigin + item.path })) }) }}/>
   </div>;
 }
 export function LocalGuide({ title, paragraphs, checklist, source }: { title: string; paragraphs: readonly string[]; checklist: readonly string[]; source?: { label: string; url: string } | null }) {

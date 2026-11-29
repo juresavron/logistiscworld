@@ -1,3 +1,4 @@
+import { EditionContext } from "../i18n/context";
 import { emptySearch } from "../domain/search";
 import {
   createRootRoute,
@@ -57,12 +58,13 @@ export const Route = createRootRoute({
   ),
 });
 function Root() {
-  const { partner } = Route.useLoaderData();
+  const { partner, edition, messages } = Route.useLoaderData();
+  const siteOrigin = edition.origin;
   return (
-    <html lang="en">
+    <EditionContext.Provider value={{ edition, messages }}><html lang={edition.locale}>
       <head>
         <HeadContent />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@graph": [{ "@type": "Organization", "@id": `${siteOrigin}/#organization`, name: "LogisticsWorld", url: siteOrigin }, { "@type": "WebSite", "@id": `${siteOrigin}/#website`, name: "LogisticsWorld", url: siteOrigin, inLanguage: "en", publisher: { "@id": `${siteOrigin}/#organization` } }] }) }}/>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@graph": [{ "@type": "Organization", "@id": `${siteOrigin}/#organization`, name: "LogisticsWorld", url: siteOrigin }, { "@type": "WebSite", "@id": `${siteOrigin}/#website`, name: "LogisticsWorld", url: siteOrigin, inLanguage: edition.locale, publisher: { "@id": `${siteOrigin}/#organization` } }] }) }}/>
       </head>
       <body>
         <a className="skip-link" href="#main-content">
@@ -71,6 +73,6 @@ function Root() {
         <FeaturedPartnerContext.Provider value={partner}><Outlet /></FeaturedPartnerContext.Provider>
         <Scripts />
       </body>
-    </html>
+    </html></EditionContext.Provider>
   );
 }

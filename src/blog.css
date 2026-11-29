@@ -139,3 +139,12 @@
 @media (prefers-reduced-motion: reduce) {
   .blog-artwork > img { transition: none; }
 }
+
+.blog-artwork { margin: 0; }
+.blog-photo-credit { font-size: 0.75rem; color: #53616a; margin-top: .7rem; }
+.blog-photo-credit a { text-decoration: underline; }
+.edition-language { font: inherit; max-width: 8rem; border: 1px solid #cbd2d5; border-radius: 6px; padding: .5rem; background: white; color: #252c2f; }
+@media(max-width: 600px) { .edition-language { max-width: 6rem; font-size: .8rem; } .nav-actions { gap: .5rem; } }
+
+.blog-artwork--containers, .blog-artwork--checklist { display: block; padding: 0; }
+.blog-artwork .blog-artwork-label { color: #fff; text-shadow: 0 1px 5px #000; }

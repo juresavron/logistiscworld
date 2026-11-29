@@ -1,3 +1,4 @@
+import { settingsFromMatches } from "../i18n/editions";
 import { pageHead } from "../domain/seo";
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { PublicLayout } from "../components/layout";
@@ -17,12 +18,12 @@ export const Route = createFileRoute("/services_/$service")({
       result,
     };
   },
-  head: ({ loaderData }) => loaderData ? pageHead(
+  head: ({ loaderData, matches }) => loaderData ? pageHead(
     loaderData.service.id === "sea" ? "Sea Freight in Slovenia" : `${loaderData.service.name} Companies in Slovenia`,
     loaderData.service.id === "sea"
       ? "Compare sea freight and container shipping providers in Slovenia. Plan ocean freight via Koper, FCL or LCL, local handling and inland delivery."
       : `Find ${loaderData.service.name.toLowerCase()} providers with offices in Slovenia. Compare published services, local offices and direct company contacts.`,
-    `/services/${loaderData.service.id}`,
+    `/services/${loaderData.service.id}`, settingsFromMatches(matches),
   ) : {},
   component: Page,
 });

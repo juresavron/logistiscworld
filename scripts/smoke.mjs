@@ -64,7 +64,7 @@ for (const [path, status, content] of cases) {
     assert.ok(!html.includes('href="/?q='),'Navigation does not serialize empty search defaults');
     assert.ok(html.indexOf('href="/companies/mediasped"') < html.indexOf('href="/companies/abc-logistika"'), 'Mediašped is the first default result');
     assert.ok(html.includes('How to choose a freight forwarder in Slovenia'), 'Buyer guidance is server rendered');
-    assert.ok(html.includes('https://logisticsworld.eu/'), 'Canonical uses the custom domain');
+    assert.ok(html.includes('https://freightforwarderslovenia.eu/'), 'Canonical uses the custom domain');
     assert.ok(html.includes('A little clarity before you ship.'), 'Homepage includes latest guides');
     assert.ok(html.includes('placement=homepage&amp;content=featured'), 'Homepage quotation link identifies the placement');
   }
@@ -85,13 +85,13 @@ for (const [path, status, content] of cases) {
   }
   if (path.startsWith('/blog/') && status === 200) {
     assert.ok(html.includes(`placement=blog&amp;content=${path.split('/').pop()}`), 'Article quote link identifies the originating article');
-    assert.ok(html.includes(`rel="canonical" href="https://logisticsworld.eu${path}"`), 'Article has its own canonical URL');
+    assert.ok(html.includes(`rel="canonical" href="https://freightforwarderslovenia.eu${path}"`), 'Article has its own canonical URL');
     assert.ok(html.includes('property="og:type" content="article"'), 'Article social metadata');
     const schemas = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(match=>JSON.parse(match[1]));
     const article = schemas.find(schema=>schema['@type']==='BlogPosting');
     assert.ok(article, 'Article structured data is server rendered');
     assert.equal(article['@type'], 'BlogPosting');
-    assert.equal(article.mainEntityOfPage, `https://logisticsworld.eu${path}`);
+    assert.equal(article.mainEntityOfPage, `https://freightforwarderslovenia.eu${path}`);
     assert.ok(html.includes('Sources &amp; further reading'), 'Article includes source references');
     assert.ok(html.includes('aria-label="In this guide"'), 'Article includes a contents navigation');
   }

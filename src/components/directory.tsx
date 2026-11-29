@@ -50,7 +50,7 @@ export function Directory({ result, onChange, title, subtitle = "Find the servic
       <div id="extra-filters" className="extra-filters" hidden={!filtersOpen}>
         <div className="extra-filter-fields">
           <label className="field"><span>Office city</span><input value={s.city} maxLength={80} placeholder="For example Koper" onChange={e => onChange({city:e.target.value,page:1})}/><small>Matches the published office address.</small></label>
-          <label className="field"><span>Company type</span><select value={s.type} onChange={e => onChange({type:e.target.value,page:1})}><option value="">Any type</option>{companyTypes.map(t => <option key={t}>{t}</option>)}</select></label>
+          <label className="field"><span>Company type</span><select value={s.type} onChange={e => onChange({type:e.target.value,page:1})}><option value="">Any type</option>{companyTypes.map(t => <option key={t} value={t}>{t}</option>)}</select></label>
           <label className="field"><span>Serves country</span><select value={s.coverage} onChange={e => onChange({coverage:e.target.value as CountryCode | "",page:1})}><option value="">Any destination</option>{countries.map(c => <option value={c.code} key={c.code}>{c.name}</option>)}</select><small>Where the Slovenian provider offers services.</small></label>
         </div>
         <fieldset><legend>Special capabilities <span>Must include all selected</span></legend><div className="capability-options">{capabilityOptions.map(v => <label className="check-label" key={v}><input type="checkbox" checked={s.capabilities.includes(v)} onChange={() => onChange({capabilities:s.capabilities.includes(v) ? s.capabilities.filter(c => c !== v) : [...s.capabilities,v],page:1})}/><span>{v}</span></label>)}</div></fieldset>

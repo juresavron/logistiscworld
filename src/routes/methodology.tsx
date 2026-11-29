@@ -1,10 +1,11 @@
+import { settingsFromMatches } from "../i18n/editions";
 import { pageHead } from "../domain/seo";
 import { emptySearch } from "../domain/search";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { PublicLayout } from "../components/layout";
 export const Route = createFileRoute("/methodology")({
-  head: () => pageHead('How to Compare Logistics Companies', 'Understand how LogisticsWorld helps you compare logistics providers by services, offices, and coverage, and what has been checked.', '/methodology'),
+  head: ({ matches }) => pageHead('How to Compare Logistics Companies', 'Understand how LogisticsWorld helps you compare logistics providers by services, offices, and coverage, and what has been checked.', '/methodology', settingsFromMatches(matches),),
   component: () => (
     <PublicLayout>
       <div className="wrap section editorial">

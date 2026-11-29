@@ -1,3 +1,25 @@
+# Seven-domain translation release
+
+The same 25 Slovenian company profiles are presented in seven languages. Each edition has its own canonical origin, XML sitemap, HTML language, translated metadata, reciprocal language alternatives, and server-rendered public content. All four blog guides have a photograph, translated alternative text and article structured data with the appropriate language and image URL.
+
+| Language | Canonical origin |
+| --- | --- |
+| English | https://freightforwarderslovenia.eu |
+| German | https://spedition-slowenien.eu |
+| Italian | https://spedizionieri-slovenia.eu |
+| Hungarian | https://szallitmanyozas-szlovenia.eu |
+| Czech | https://spedice-slovinsko.eu |
+| Slovak | https://spedicia-slovinsko.eu |
+| Polish | https://spedycja-slowenia.eu |
+
+The existing logisticsworld.eu URLs and all www aliases redirect permanently to the equivalent canonical page. Administrator sessions and server functions retain their original origins. Preview hosts remain nonindexable.
+
+Translations are static dictionaries under src/i18n/messages, shared by server rendering and hydration through a request-scoped provider. Company identity, addresses, contacts and service identifiers retain their source values. New or changed public copy needs updated dictionary entries and coverage verification. There is no external translation API call during a visitor request.
+
+Run the existing build:node followed by scripts/smoke-editions.mjs. This checks 315 public URLs, dictionary coverage, canonical origins, hreflang, image metadata, concurrent language isolation, redirects and preview exclusions. Deployment and Search Console submission receipts must be checked separately; passing local checks does not demonstrate publication or Google indexing.
+
+The earlier planning notes below describe the initial architecture and are superseded by this release configuration.
+
 # Slovenia launch and future country editions
 
 User direction, 11 October 2026: acquire a separate country domain, for example
