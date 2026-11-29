@@ -6,7 +6,7 @@ import { blogPosts } from "../data/blog";
 import { locations } from "../data/locations";
 import { serviceIds } from "../domain/company";
 import { officeMatchesCity } from "../domain/search";
-import { siteOrigin, xmlEscape } from "../domain/seo";
+import { xmlEscape } from "../domain/seo";
 
 export async function indexingEnabled(request: Request) {
   const url = new URL(request.url);
@@ -35,11 +35,29 @@ export async function sitemapResponse(request: Request) {
     if (records.some(company => company.services.includes("customs") && company.offices.some(office => office.country === "SI" && office.city.toLowerCase() === "koper"))) urls.push({ path: "/services/customs/koper" });
     for (const company of records) urls.push({ path: `/companies/${company.slug}`, modified: company.published_at });
     for (const post of blogPosts) urls.push({ path: `/blog/${post.slug}`, modified: `${post.publishedAt}T00:00:00+01:00` });
-    const body = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + urls.map(entry => {
+    // Language alternatives remain in every page's HTML head. Keeping XHTML
+    // elements out of the sitemap lets browsers display the native XML tree.
+    const body = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + urls.map(entry => {
       const post = blogPosts.find(post => entry.path === `/blog/${post.slug}`);
-      const alternates = editions.map(alternate => `<xhtml:link rel="alternate" hreflang="${alternate.locale}" href="${xmlEscape(alternate.origin + entry.path)}"/>`).join("");
-      const image = post ? `<image:image><image:loc>${xmlEscape(new URL(blogImage(post).src, origin).href)}</image:loc></image:image>` : "";
-      return `  <url><loc>${xmlEscape(origin + entry.path)}</loc>${entry.modified ? `<lastmod>${xmlEscape(entry.modified)}</lastmod>` : ""}${alternates}${image}</url>`;
+      const [changefreq, priority] = entry.path === "/" ? ["daily", "1.0"]
+        : post ? ["monthly", "0.6"]
+        : entry.path === "/blog" ? ["weekly", "0.7"]
+        : entry.path === "/methodology" ? ["yearly", "0.3"]
+        : entry.path.startsWith("/companies/") ? ["monthly", "0.7"]
+        : ["weekly", "0.8"];
+      return [
+        "  <url>",
+        `    <loc>${xmlEscape(origin + entry.path)}</loc>`,
+        ...(entry.modified ? [`    <lastmod>${xmlEscape(entry.modified)}</lastmod>`] : []),
+        `    <changefreq>${changefreq}</changefreq>`,
+        `    <priority>${priority}</priority>`,
+        ...(post ? [
+          "    <image:image>",
+          `      <image:loc>${xmlEscape(new URL(blogImage(post).src, origin).href)}</image:loc>`,
+          "    </image:image>",
+        ] : []),
+        "  </url>",
+      ].join("\n");
     }).join("\n") + '\n</urlset>\n';
     return new Response(body, { headers });
   } catch {

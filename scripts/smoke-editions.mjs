@@ -30,7 +30,9 @@ try {
     const urls=[...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(match=>match[1]);
     assert.equal(urls.length,45);
     assert.equal((xml.match(/<image:image>/g)||[]).length,4);
-    for (const other of editions) assert.ok(xml.includes(`hreflang="${other.locale}"`));
+    assert.ok(!xml.includes('<xhtml:link'), 'Sitemap retains native XML tree rendering');
+    assert.equal((xml.match(/<changefreq>/g)||[]).length,urls.length);
+    assert.equal((xml.match(/<priority>/g)||[]).length,urls.length);
     for (const [index,url] of urls.entries()) {
       assert.equal(new URL(url).origin,edition.origin);
       const response=await server.fetch(new Request(url));
@@ -38,6 +40,7 @@ try {
       const html=await response.text();
       assert.ok(html.includes(`<html lang="${edition.locale}">`),url+': language');
       assert.ok(html.includes(`rel="canonical" href="${url}"`),url+': canonical');
+      for (const other of editions) assert.ok(html.includes(`rel="alternate" hrefLang="${other.locale}" href="${other.origin}${new URL(url).pathname}"`),url+': reciprocal language link');
       assert.ok(html.includes('content="index, follow"'),url+': indexability');
       assert.equal((html.match(/<title>/g)||[]).length,1,url+': one title');
       assert.ok(html.includes('<main id="main-content">'),url+': public page rendered without the root error boundary');
