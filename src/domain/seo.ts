@@ -1,20 +1,34 @@
-export const siteOrigin = "https://logisticsworld.eu";
+import { liveEnglishEdition, siteEditions, type SiteEdition } from "./editions";
+import { translate } from "./i18n";
 
-export function pageHead(title: string, description: string, path: string) {
-  const url = new URL(path, siteOrigin).href;
+export const siteOrigin = liveEnglishEdition.canonicalOrigin;
+
+export function pageHead(title: string, description: string, path: string, edition: SiteEdition = liveEnglishEdition) {
+  const url = new URL(path, edition.canonicalOrigin).href;
+  title = translate(edition.locale, title);
+  description = translate(edition.locale, description);
   return {
     meta: [
-      { title: `${title} | LogisticsWorld` },
+      { title: `${title} | Logistics Slovenia` },
       { name: "description", content: description },
-      { property: "og:title", content: `${title} | LogisticsWorld` },
+      { property: "og:title", content: `${title} | Logistics Slovenia` },
       { property: "og:description", content: description },
       { property: "og:url", content: url },
       { property: "og:type", content: "website" },
-      { property: "og:site_name", content: "LogisticsWorld" },
+      { property: "og:site_name", content: "Logistics Slovenia" },
       { name: "twitter:card", content: "summary" },
     ],
-    links: [{ rel: "canonical", href: url }],
+    links: [{ rel: "canonical", href: url }, ...editionAlternates(path, edition)],
   };
+}
+
+// Do not advertise unfinished translations as equivalent indexed pages.
+// A new edition can join these links only after its content and release are approved.
+export function editionAlternates(path: string, current: SiteEdition) {
+  if (current.status !== "live" || !indexablePath(path)) return [];
+  return siteEditions.filter(edition => edition.status === "live").map(edition => ({
+    rel: "alternate", hrefLang: edition.locale, href: new URL(path, edition.canonicalOrigin).href,
+  }));
 }
 
 export const homeTitle = "Freight Forwarders in Slovenia";

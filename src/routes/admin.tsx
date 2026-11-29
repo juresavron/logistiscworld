@@ -11,6 +11,6 @@ export const Route = createFileRoute("/admin")({
 });
 function Page() {
   const { session, entries } = Route.useLoaderData();
-  if (!session.user) return <AdminLogin configured={session.configured}/>;
-  return <AdminLayout user={session.user}><AdminCatalog entries={entries}/></AdminLayout>;
+  if (!session.user) return <div lang="en"><AdminLogin configured={session.configured}/></div>;
+  return <div lang="en"><AdminLayout user={session.user}><AdminCatalog entries={entries}/></AdminLayout></div>;
 }

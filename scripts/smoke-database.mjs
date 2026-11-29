@@ -110,6 +110,15 @@ try {
   for(const url of sitemapUrls) { const loaded=await page(new URL(url).pathname);assert.equal(loaded.response.status,200,url);assert.ok(loaded.html.includes('content="index, follow"'),url+' is indexable'); }
   const preview=await server.fetch(new Request('https://preview.example/sitemap.xml'));assert.equal(preview.status,404);
   const previewHome=await server.fetch(new Request('https://preview.example/'));assert.ok((await previewHome.text()).includes('content="noindex, follow"'));
+  // A configured database and global indexing flag must not release draft editions.
+  const germanHome=await server.fetch(new Request('https://spedition-slowenien.eu/'));
+  const germanHtml=await germanHome.text();
+  assert.equal(germanHome.status,200);
+  assert.ok(germanHtml.includes('<html lang="de"'));
+  assert.ok(germanHtml.includes('content="noindex, follow"'));
+  assert.ok(germanHtml.includes('rel="canonical" href="https://spedition-slowenien.eu/"'));
+  const pendingSitemap=await server.fetch(new Request('https://spedition-slowenien.eu/sitemap.xml'));
+  assert.equal(pendingSitemap.status,404);
   const robots=await page('/robots.txt');assert.ok(robots.html.includes('Sitemap: https://logisticsworld.eu/sitemap.xml'));
   const sitemapHead=await server.fetch(new Request(origin+'/sitemap.xml',{method:'HEAD'}));assert.equal(sitemapHead.status,200);assert.equal((await sitemapHead.text()).length,0);
   failSitemap=true;const unavailableMap=await page('/sitemap.xml');assert.equal(unavailableMap.response.status,503);assert.equal(unavailableMap.response.headers.get('cache-control'),'no-store');assert.ok(!unavailableMap.html.includes('<loc>'));failSitemap=false;
@@ -128,10 +137,32 @@ try {
   assert.ok(!submissionPage.html.includes(submission.email));
   let loaded=await page('/admin');
   assert.equal(loaded.response.status,200); assert.ok(loaded.html.includes('Sign in')); assert.ok(!loaded.html.includes('Save draft'));
+  for (const path of ['/admin/overview','/admin/editions']) {
+    const anonymous=await page(path);
+    assert.equal(anonymous.response.status,200);
+    assert.equal(anonymous.response.headers.get('cache-control'),'private, no-store');
+    assert.ok(anonymous.html.includes('Sign in'));
+    assert.ok(!anonymous.html.includes('Pending submissions</h2>') && !anonymous.html.includes('Configured language domains and interface draft inventory'));
+  }
   await assert.rejects(()=>call('getAdminCatalog',undefined,'GET'));
   await call('signIn',{email:'admin@example.test',password:'test-password'});
   assert.ok(/HttpOnly/i.test(setCookie)); assert.ok(/Secure/i.test(setCookie)); assert.ok(/SameSite=Strict/i.test(setCookie));
   loaded=await page('/admin'); assert.ok(loaded.html.includes('Company catalog</h1>')); assert.equal(loaded.response.headers.get('cache-control'),'private, no-store');
+  loaded=await page('/admin/overview');
+  assert.equal(loaded.response.status,200);
+  assert.equal(loaded.response.headers.get('cache-control'),'private, no-store');
+  assert.ok(loaded.html.includes('<h1>Overview</h1>'));
+  assert.ok(loaded.html.includes('<h2>Published listings</h2><strong>25</strong>'),'Overview uses the authenticated catalog count');
+  assert.ok(loaded.html.includes('<h2>Pending submissions</h2><strong>1</strong>'),'Overview uses the actual private pending queue');
+  assert.ok(loaded.html.includes('aria-label="Edition context"'));
+  assert.ok(loaded.html.includes('Workspace') && loaded.html.includes('Operations') && loaded.html.includes('Site tools'));
+  loaded=await page('/admin/editions');
+  assert.equal(loaded.response.status,200);
+  assert.equal(loaded.response.headers.get('cache-control'),'private, no-store');
+  assert.ok(loaded.html.includes('<h1>Language editions</h1>'));
+  assert.ok(loaded.html.includes('spedition-slowenien.eu'));
+  assert.ok(loaded.html.includes('Noindex until release approval'));
+  assert.ok(loaded.html.includes('not a translation completion percentage'));
   loaded=await page('/admin/submissions'); assert.ok(loaded.html.includes(submission.email)); assert.equal(loaded.response.headers.get('cache-control'),'private, no-store');
   await call('reviewSubmission',{id:submission.requestId,expectedVersion:1,status:'reviewed',note:'Evidence checked privately.'});
   await assert.rejects(()=>call('reviewSubmission',{id:submission.requestId,expectedVersion:1,status:'rejected',note:'Stale review'}));
@@ -139,6 +170,8 @@ try {
   assert.equal((await db.query('select count(*)::integer n from public.company_publications')).rows[0].n,25,'Review cannot publish a company');
   const privateDraft={...company,summary:'A private test draft with enough text to pass factual summary validation.'};
   await call('saveCompany',{draft:privateDraft,expectedVersion:1,publish:false});
+  loaded=await page('/admin/overview');
+  assert.ok(loaded.html.includes('<h2>Drafts to review</h2><strong>1</strong>'),'Overview updates after a real draft save');
   loaded=await page('/companies/mediasped'); assert.ok(!loaded.html.includes(privateDraft.summary),'Draft is not server rendered publicly');
   await call('saveCompany',{draft:privateDraft,expectedVersion:2,publish:true});
   loaded=await page('/companies/mediasped'); assert.ok(loaded.html.includes(privateDraft.summary),'Published revision is server rendered');
@@ -152,6 +185,8 @@ try {
   loaded=await page('/companies/abc-logistika'); assert.ok(!loaded.html.includes('href="/companies/mediasped"'),'Archived company is absent from related listings');
   await db.query('update public.admin_memberships set active=false where user_id=$1',[admin]);
   loaded=await page('/admin'); assert.ok(!loaded.html.includes('Company catalog</h1>'),'Revoked membership cannot read the private catalog');
+  loaded=await page('/admin/overview');assert.ok(loaded.html.includes('Sign in') && !loaded.html.includes('Pending submissions</h2>'),'Revocation also protects the overview');
+  loaded=await page('/admin/editions');assert.ok(loaded.html.includes('Sign in') && !loaded.html.includes('Configured language domains and interface draft inventory'),'Revocation also protects edition administration');
   await assert.rejects(()=>call('getAdminCatalog',undefined,'GET'));
   await assert.rejects(()=>call('getSubmissionInbox',{status:'all',page:1},'GET'));
   await call('signOut'); assert.ok(/Max-Age=0/i.test(setCookie));

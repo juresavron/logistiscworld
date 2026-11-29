@@ -1,72 +1,148 @@
-# Slovenia launch and future country editions
+# Slovenia directory: language editions on separate domains
 
-User direction, 11 October 2026: acquire a separate country domain, for example
-`freightforwarderslovenia.com` and `freightforwarderpoland.com`.
-These are proposed names, not checked availability or connected domains.
+User direction confirmed on 29 November 2026: every edition lists the same
+Slovenian logistics providers, translated for buyers in its target markets.
+These are language editions, not separate catalogs of foreign companies.
+Croatia is outside the selected rollout.
 
-## Architecture decision
+The user reports registering all seven domains in Cloudflare. Registration is
+not evidence of active nameservers, DNS, Worker custom-domain bindings, or TLS.
+Those account settings have not been independently verified from this task.
 
-Keep one repository, one application design, and one shared company catalog.
-Use a country edition configuration for the domain, country, display name,
-languages, local copy, primary service intent, and publication state. Do not fork
-one application repository per country. Administration should manage companies
-once and explicitly select which country editions each listing belongs to.
-A physical office and a country served remain separate data fields.
+| Domain | Language | Audience |
+| --- | --- | --- |
+| `freightforwarderslovenia.eu` | English (`en`) | International buyers, including the UK |
+| `spedition-slowenien.eu` | German (`de`) | Germany and Austria |
+| `spedizionieri-slovenia.eu` | Italian (`it`) | Italy |
+| `szallitmanyozas-szlovenia.eu` | Hungarian (`hu`) | Hungary |
+| `spedice-slovinsko.eu` | Czech (`cs`) | Czechia |
+| `spedicia-slovinsko.eu` | Slovak (`sk`) | Slovakia |
+| `spedycja-slowenia.eu` | Polish (`pl`) | Poland |
 
-When domains have been purchased, connect approved hostnames to the Worker and
-resolve the edition on the server from an explicit hostname allowlist. Pass the
-resolved edition through the router context so SSR and hydration agree. Never
-construct canonical URLs from an arbitrary incoming Host header. Keep preview
-hosts noindex; redirect www/apex aliases to one chosen canonical origin.
+## Current application and release state
 
-Each published edition requires:
+The existing English site uses `https://logisticsworld.eu`, including canonical
+metadata, sitemap, indexing eligibility, structured data, and referral attribution.
+`wrangler.jsonc` now declares that domain, its `www` alias, and all seven new
+apex/`www` pairs for the existing Worker. These are prepared deployment settings;
+their presence in source does not confirm live Cloudflare attachment. The registry in
+`src/domain/editions.ts` now drives request-scoped route context, React rendering,
+HTML language, canonical metadata, and structured-data origins. Public UI
+dictionaries cover German, Italian, Hungarian, Czech, Slovak, and Polish. English
+remains the fallback for unrecognized preview hosts.
 
-- A local homepage and useful, country-specific company/service content.
-- Country-scoped default discovery, listings, and internal links.
-- Its own canonical origin, sitemap, robots policy, and Search Console property.
-- Self-canonicals for genuinely distinct pages. Redirect or canonicalize true
-  duplicates; do not canonicalize the whole network to the Slovenia homepage.
-- Hreflang only for real equivalent language/region pages, with reciprocal links.
-- Shared company identity but accurate local offices, contacts, and service
-  coverage. Poland requires a catalog-country schema extension and real local
-  records; it is not presently part of the supported five-country catalog.
+All seven new entries remain pending and nonindexable; no translated edition has
+been published. Company descriptions, source notes, article bodies, and long
+editorial guidance remain English with explicit language markers. The interface
+explains the remaining English company and article text. Administration and the
+methodology body remain English. Translation drafts have not had native-language
+editorial review. This is the first implementation stage, not launch completion.
 
-The domain is an entry point, not a ranking guarantee. Each country needs
-original, useful information. Do not publish near-identical country sites by
-changing country words alone.
+Published-edition alternate links exclude every pending domain. Their sitemaps
+return 404 and robots disallows crawling, even when the shared database and global
+indexing setting are configured. New hostnames are allowed explicitly for local
+development; unknown names never supply a canonical origin. No Cloudflare route
+or live deployment was changed.
 
-## Current implementation
+`npm run smoke:editions` builds a Node bundle and checks the compiled handler for
+all seven domains, aliases, language/canonical isolation under concurrent requests,
+catalog consistency, release gates, and existing quotation attribution. CI reuses
+the Node build from `smoke:database` and runs `node scripts/smoke-editions.mjs`
+before rebuilding the Workers deployment bundle. Do not run different build modes
+concurrently: they share `dist`.
 
-Launch is strictly Slovenia-only, per the user's clarification on 11 October.
-No country browsing or office-country selector appears on the public website.
-`src/data/slovenia.ts` scopes discovery, profiles, recommendations and comparison
-to companies with a Slovenian office. Search forces the Slovenian scope even
-when an old URL requests another office country. International destinations
-remain service-coverage data, not a way to browse foreign providers.
+Exact translated service, company-type, and capability search terms are mapped
+to the existing English search vocabulary on the server. The URL and displayed
+query retain what the visitor typed, and explicit filter values remain unchanged.
+Company names and free-text queries otherwise retain their existing behavior.
 
-Old `/locations` and `/locations/slovenia` links redirect to `/companies`.
-Other country pages and foreign-only company profiles return 404. Foreign
-fixtures are retained only for demo admin and generic domain tests. Future
-country editions are a separate launch decision; they do not add a country
-switcher to this website.
+Keep the existing English canonical origin during preparation. Before releasing
+the new English domain, explicitly decide its relationship to the existing site.
+If moving the English site, use page-to-page permanent redirects and update
+internal URLs, metadata, sitemap, Search Console, and downstream referral
+allowlists together. Do not serve two independently indexable copies of the
+same English site. Registration alone does not authorize an English-site migration.
 
-The Worker still uses its preview domain. No purchased domains, hostname
-routing, Poland edition, production database, or automatic Git deployment are
-configured. See `design-research.md` for the current visual direction.
+## Shared application and catalog
 
-## Design references
+Keep one repository, one application, one Supabase catalog, and one deliberate
+administration origin. Maintain company facts once: legal names, addresses,
+contacts, sources, publication status, offices, and coverage. All editions retain
+the Slovenian-office filter. Translate display labels and editorial text without
+changing stored service/type/capability identifiers or claiming that a company
+serves a new country merely because a translation exists.
 
-- Clutch: https://clutch.co/logistics/supply-chain-management
-  — structured provider information and clear profile actions.
-- Freightnet: https://www.freightnet.com/directory/p1/cSI/s99.htm
-  — country/service discovery and direct provider contact.
-- Sortlist: https://www.sortlist.com/
-  — service discovery as the main entry point.
+Resolve editions on the server from an explicit hostname allowlist and pass the
+result through router data/context so SSR and hydration agree. Never use mutable
+global locale state or construct canonical origins from arbitrary Host or
+forwarded headers. Recognize only explicit apex/www aliases. Local and preview
+hosts remain nonindexable. A recognized hostname is not proof of release readiness.
 
-Pages reviewed for content and interaction structure, not audited pixel by pixel.
-The new design is an original navy/blue/white directory layout. It replaces the
-large decorative globe and pushes search and comparable listings earlier.
-No ratings, endorsements, customer counts, or real company logos are invented.
+Translations should use stable company/article IDs and source revisions. Source
+edits should identify translations needing review. Cover navigation, filters,
+taxonomy labels, company descriptions, landing pages, guides, forms,
+validation/errors, source explanations, and promotional disclosures. Preserve
+proper names and source facts. One German edition serves Germany and Austria;
+useful route guidance can address each buyer market.
 
-Google reference:
-https://developers.google.com/search/docs/appearance/ranking-systems-guide
+## Release sequence
+
+1. Request-scoped edition routing and public interface translation selection are
+   implemented. Keep unfinished editions unpublished and preserve English behavior.
+2. Translate the remaining company/editorial content and review German and Italian
+   first, alongside the English-domain decision, then Hungarian, Czech, Slovak,
+   and Polish. Introduce source-revision tracking before publishing translated
+   catalog prose; current English company facts are not copied or rewritten.
+3. Generate self-canonicals, the actual HTML language, localized metadata/schema,
+   reciprocal hreflang, and a sitemap on each released origin. List only real,
+   reviewed equivalent pages. Do not present English fallback as a completed
+   translation. Stable paths can remain initially; localized slugs are a
+   separate URL decision.
+4. Coordinate edition attribution with Mediašped/SavSale. The existing source is
+   fixed to LogisticsWorld; new domains must not silently break downstream
+   allowlists or change the approved quotation destination.
+5. Test approved/unknown hosts, aliases, preview isolation, concurrent requests,
+   SSR/hydration agreement, Slovenian catalog scope, translated search labels,
+   canonical URLs, sitemap/hreflang membership, missing translations, and referrals.
+6. Verify activation in the intended Cloudflare account. Attach completed
+   editions as custom domains on the existing `logisticsworld` Worker and verify
+   DNS, HTTPS, rendered language, redirects, and private/error routes. Preserve
+   existing production routes; do not publish unfinished translations.
+7. Verify Search Console properties and submit each sitemap. Measure actual
+   index coverage and enquiries; domain names alone do not establish rankings.
+
+## Access and evidence
+
+This chat exposes no Cloudflare connector or desktop control tool. Raw DNS
+checks from the current machine returned refusals/timeouts; that does not
+establish whether domain configuration is correct. Account routing and TLS
+remain unverified. Use an authenticated Cloudflare connection or secure
+environment settings for later account changes; never put API tokens in chat
+or repository files.
+
+The owner authorized making all seven domains reachable on 29 November 2026.
+The source configuration and deployment dry run are prepared. Actual deployment
+and domain attachment remain blocked by missing Cloudflare authentication and
+the running environment's API network grant. Requirements for
+`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, API access and HTTPS domain checks
+were saved in the environment draft. Saving that draft does not apply access or
+deploy the site. Enter credentials through secure environment settings only.
+
+Before applying the prepared routes, inspect the authenticated account's existing
+Worker domain attachments and runtime binding names/types. Preserve unrelated
+existing attachments, Supabase settings and referral analytics. Native Wrangler
+deployment applies custom-domain routes; the alternative module API uploader does
+not attach domains and requires separate domain-binding API operations.
+
+Making a domain reachable is separate from approving it for search indexing.
+Keep every new edition pending/noindex while its remaining content is English
+or unreviewed. Existing English indexing remains on `logisticsworld.eu`; migrating
+that indexable English origin is a separate decision. Verify all 14 new HTTPS
+hostnames, localized rendering and assets, public catalog, private routes,
+canonical origins and noindex/robots/sitemap gates after deployment.
+
+No live DNS records, Worker routes, deployed application, or domain redirects
+have been changed by these local configuration edits.
+
+See [deployment](cloudflare-deployment.md), [current SEO controls](seo-strategy.md),
+and [referral integration](mediasped-referrals.md) for the existing release.

@@ -15,10 +15,10 @@ export const Route = createFileRoute("/admin_/companies/$id")({
 function Page() {
   const { id } = Route.useParams();
   const { session, entry } = Route.useLoaderData();
-  if (!session.user) return <AdminLogin configured={session.configured}/>;
+  if (!session.user) return <div lang="en"><AdminLogin configured={session.configured}/></div>;
   return (
-    <AdminLayout user={session.user}>
+    <div lang="en"><AdminLayout user={session.user}>
       <CompanyEditor key={`${id}:${entry?.version ?? 0}`} id={id} entry={entry} canPublish={session.user.role === "administrator"}/>
-    </AdminLayout>
+    </AdminLayout></div>
   );
 }

@@ -1,3 +1,5 @@
+import { translate } from "../domain/i18n";
+import { useEdition } from "../components/edition";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { normalizeSloveniaSearch } from "../domain/search";
 import { PublicLayout } from "../components/layout";
@@ -19,13 +21,14 @@ export const Route = createFileRoute("/locations_/$country")({
     if (!result.total) throw notFound();
     return { location, result };
   },
-  head: ({ loaderData }) => loaderData ? pageHead(loaderData.location.title, loaderData.location.description, `/locations/${loaderData.location.slug}`) : {},
+  head: ({ loaderData, match }) => loaderData ? pageHead(translate(match.context.edition.locale, loaderData.location.title), translate(match.context.edition.locale, loaderData.location.description), `/locations/${loaderData.location.slug}`, match.context.edition) : {},
   component: Page,
 });
 function Page() {
+  const { t } = useEdition();
   const { location, result } = Route.useLoaderData(), navigate = Route.useNavigate();
-  return <PublicLayout><BreadcrumbTrail items={[{ name: "Cities", path: "/locations" }, { name: location.name, path: `/locations/${location.slug}` }]}/>
-    <Directory result={result} title={`Freight forwarders in ${location.name}, Slovenia.`} subtitle={location.description} referralSource={{ placement: "location", content: location.slug }} onChange={patch => void navigate({ to: "/companies", search: { ...result.search, ...patch } })}/>
+  return <PublicLayout><BreadcrumbTrail items={[{ name: t("Cities"), path: "/locations" }, { name: location.name, path: `/locations/${location.slug}` }]}/>
+    <Directory result={result} title={t("Freight forwarders in {city}, Slovenia.", { city: location.name })} subtitle={t(location.description)} referralSource={{ placement: "location", content: location.slug }} onChange={patch => void navigate({ to: "/companies", search: { ...result.search, ...patch } })}/>
     <LocalGuide title={location.heading} paragraphs={location.paragraphs} checklist={location.checklist} source={location.source}/>
     <div className="wrap featured-partner-wrap"><FeaturedPartner source={{ placement: "location", content: location.slug }}/></div><DiscoveryLinks/>
   </PublicLayout>;

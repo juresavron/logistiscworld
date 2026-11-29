@@ -1,4 +1,4 @@
-# LogisticsWorld
+# Logistics Slovenia
 
 A Slovenia-focused directory for finding and directly contacting logistics companies. Built with React, TypeScript, TanStack Start, and Tailwind, using OnlyWorld as the architecture reference.
 
@@ -40,6 +40,28 @@ npm run smoke
 ```
 
 `check` runs TypeScript, behavior tests, and the client/server production build. `smoke` builds a separate Node test bundle, then checks rendered routes directly through its server handler without opening a listening server. Hosted authenticated browser QA remains pending database activation.
+
+## Language editions in development
+
+The seven registered language domains share the same Slovenian catalog. Domain
+resolution, public interface translations, localized search vocabulary, and
+per-domain metadata are implemented for English, German, Italian, Hungarian,
+Czech, Slovak, and Polish. Run `npm run smoke:editions` to validate the compiled
+multi-domain handler. See [edition rollout](docs/country-sites.md) for the domain map.
+
+New domains remain nonindexable and are not connected to the live Worker. Company
+descriptions, source notes, long guides, and the methodology body still contain
+explicitly marked English content. Translation review and Cloudflare activation
+remain outstanding; registering the domains does not publish these changes.
+
+## Administration
+
+The authenticated panel follows OnlyWorld's grouped navigation and overview
+structure, adapted to company management. It includes an overview, company
+catalog/editor, private submission review, and language-edition inventory with
+an explicit shared-catalog context selector. See [admin panel](docs/admin-panel.md).
+The live administrator account still requires the separate activation steps;
+local authentication tests use a disposable database.
 
 ## Cloudflare deployment
 

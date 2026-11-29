@@ -1,3 +1,5 @@
+import { useEdition } from "../components/edition";
+import { translate } from "../domain/i18n";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { PublicLayout } from "../components/layout";
 import { Directory } from "../components/directory";
@@ -7,13 +9,14 @@ import { getDirectory } from "../server/catalog";
 import { pageHead } from "../domain/seo";
 export const Route = createFileRoute("/services_/customs/koper")({
   loader: async () => { const result = await getDirectory({ data: { city: "Koper", services: ["customs"] } }); if (!result.total) throw notFound(); return result; },
-  head: () => pageHead("Customs Clearance in Koper, Slovenia", "Find customs clearance services in Koper. Compare local providers, prepare your shipment documents and contact a company about import, export or transit.", "/services/customs/koper"),
+  head: ({ match }) => pageHead(translate(match.context.edition.locale, "Customs Clearance in Koper, Slovenia"), translate(match.context.edition.locale, "Find customs clearance services in Koper. Compare local providers, prepare your shipment documents and contact a company about import, export or transit."), "/services/customs/koper", match.context.edition),
   component: Page,
 });
 function Page() {
+  const { t } = useEdition();
   const result = Route.useLoaderData(), navigate = Route.useNavigate();
-  return <PublicLayout><BreadcrumbTrail items={[{ name: "Customs services", path: "/services/customs" }, { name: "Koper", path: "/services/customs/koper" }]}/>
-    <Directory result={result} title="Customs clearance in Koper, Slovenia." subtitle="Published customs service providers with a local Koper office. Confirm the procedure and service scope for your goods directly." referralSource={{ placement: "location", content: "customs-koper" }} onChange={patch => void navigate({ to: "/companies", search: { ...result.search, ...patch } })}/>
+  return <PublicLayout><BreadcrumbTrail items={[{ name: t("Customs services"), path: "/services/customs" }, { name: "Koper", path: "/services/customs/koper" }]}/>
+    <Directory result={result} title={t("Customs clearance in Koper, Slovenia.")} subtitle={t("Published customs service providers with a local Koper office. Confirm the procedure and service scope for your goods directly.")} referralSource={{ placement: "location", content: "customs-koper" }} onChange={patch => void navigate({ to: "/companies", search: { ...result.search, ...patch } })}/>
     <LocalGuide title="Choosing a customs broker in Koper" paragraphs={[
       "When choosing a customs broker in Koper, explain who is importing or exporting, what the goods are, where they come from and where they must go. A request for customs clearance needs more detail than the container number. Ask the provider to confirm which procedure fits the shipment and what authorisation they need to act for you.",
       "Slovenia’s Financial Administration identifies supporting documents such as an invoice, origin evidence and authorisation, depending on the procedure. Give the broker your available documents early and ask which additional product information or controls apply to the actual goods.",

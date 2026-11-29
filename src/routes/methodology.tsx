@@ -1,13 +1,14 @@
+import { translate } from "../domain/i18n";
 import { pageHead } from "../domain/seo";
 import { emptySearch } from "../domain/search";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { PublicLayout } from "../components/layout";
 export const Route = createFileRoute("/methodology")({
-  head: () => pageHead('How to Compare Logistics Companies', 'Understand how LogisticsWorld helps you compare logistics providers by services, offices, and coverage, and what has been checked.', '/methodology'),
+  head: ({ match }) => pageHead(translate(match.context.edition.locale, "How to Compare Logistics Companies"), translate(match.context.edition.locale, "Understand how Logistics Slovenia helps you compare logistics providers by services, offices, and coverage, and what has been checked."), "/methodology", match.context.edition),
   component: () => (
     <PublicLayout>
-      <div className="wrap section editorial">
+      <div className="wrap section editorial" lang="en">
         <span className="eyebrow">OUR APPROACH</span>
         <h1>
           A useful directory
@@ -54,11 +55,11 @@ export const Route = createFileRoute("/methodology")({
             <span className="step-number">04</span>
             <h2>The connection is yours.</h2>
             <p>
-              Contact the company through its own channels. LogisticsWorld does
+              Contact the company through its own channels. Logistics Slovenia does
               not book shipments, calculate freight quotes, or act as an
               intermediary in this release.
             </p>
-            <p>Mediašped quote links open Mediašped’s own quotation form. They carry a source tag identifying the LogisticsWorld page or placement. We record aggregate outbound handoffs by source, without names, contact details, IP addresses, cookies or visitor identifiers in those analytics events. Handoffs are not confirmed enquiries or customer reviews.</p>
+            <p>Mediašped quote links open Mediašped’s own quotation form. They carry a source tag identifying the Logistics Slovenia page or placement. We record aggregate outbound handoffs by source, without names, contact details, IP addresses, cookies or visitor identifiers in those analytics events. Handoffs are not confirmed enquiries or customer reviews.</p>
           </section>
         </div>
         <div className="notice-panel">

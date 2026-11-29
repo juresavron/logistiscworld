@@ -28,7 +28,39 @@ npm run deploy
 
 With multiple accounts, choose the intended account during setup. For noninteractive CI, supply a scoped `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as protected CI secrets. Never commit credentials or put them in client-side environment variables.
 
-## Validation
+## Seven language domains — prepared deployment
+
+The owner authorized connecting all seven registered language domains on
+29 November 2026. `wrangler.jsonc` lists all seven apex/`www` pairs alongside
+the existing two English-site routes, all on Worker `logisticsworld`.
+See [the domain map and release gates](country-sites.md).
+
+Before deploying, use an authenticated Cloudflare account with access to the
+existing Worker and all relevant zones. Supply `CLOUDFLARE_API_TOKEN` securely
+and `CLOUDFLARE_ACCOUNT_ID` through environment settings. A scoped Cloudflare
+Workers deployment token must cover script/assets deployment and custom-domain
+management for the relevant zones. Do not put token values in the repository,
+chat or shell command text.
+
+Inspect the current account's Worker bindings and domain list before applying
+the configuration. Preserve existing Supabase plain/secret bindings, the
+`REFERRALS` dataset and any additional existing domain attachments. Native
+`npm run deploy` rebuilds the Workers artifact and applies the prepared custom
+domains. A custom-domain conflict or inactive zone must be diagnosed rather
+than deleting unrelated DNS records blindly. The alternate module uploader
+does not apply the `routes` array and needs separate account API attachment calls.
+
+Verify apex and `www` HTTPS responses, expected language/canonical origin,
+static assets, real published catalog and protected administration after
+deployment. New editions remain noindex, disallow crawling and withhold their
+sitemaps until translation review and indexing release. Do not mark a pending
+edition live merely because its hostname responds.
+
+Current local validation is not proof of account access or a deployed release.
+The running environment still needs the saved API/network requirements applied
+and credentials entered before deployment can proceed.
+
+## Local checks
 
 ```sh
 npm run typecheck

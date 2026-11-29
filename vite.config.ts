@@ -3,6 +3,7 @@ import { defineConfig } from "vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { siteEditions } from "./src/domain/editions";
 
 export default defineConfig(({ mode }) => ({
   plugins: [
@@ -12,7 +13,7 @@ export default defineConfig(({ mode }) => ({
     tanstackStart(),
     react(),
   ],
-  server: { port: 4173, allowedHosts: ["terminal.local"] },
+  server: { port: 4173, allowedHosts: ["terminal.local", ...siteEditions.flatMap(edition => [...edition.hostnames])] },
   ssr: mode === "node-smoke" ? { external: ["cloudflare:workers"] } : undefined,
   build: mode === "node-smoke" ? { rollupOptions: { external: ["cloudflare:workers"] } } : undefined,
 }));

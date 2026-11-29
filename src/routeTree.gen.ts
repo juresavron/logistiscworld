@@ -20,6 +20,8 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SubmitCompanyRouteImport } from './routes/submit-company'
+import { Route as AdminEditionsRouteImport } from './routes/admin_.editions'
+import { Route as AdminOverviewRouteImport } from './routes/admin_.overview'
 import { Route as AdminSubmissionsRouteImport } from './routes/admin_.submissions'
 import { Route as BlogSlugRouteImport } from './routes/blog_.$slug'
 import { Route as CompaniesSlugRouteImport } from './routes/companies_.$slug'
@@ -84,6 +86,16 @@ const SubmitCompanyRoute = SubmitCompanyRouteImport.update({
   path: '/submit-company',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminEditionsRoute = AdminEditionsRouteImport.update({
+  id: '/admin_/editions',
+  path: '/admin/editions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminOverviewRoute = AdminOverviewRouteImport.update({
+  id: '/admin_/overview',
+  path: '/admin/overview',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminSubmissionsRoute = AdminSubmissionsRouteImport.update({
   id: '/admin_/submissions',
   path: '/admin/submissions',
@@ -137,6 +149,8 @@ export interface FileRoutesByFullPath {
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/submit-company': typeof SubmitCompanyRoute
+  '/admin/editions': typeof AdminEditionsRoute
+  '/admin/overview': typeof AdminOverviewRoute
   '/admin/submissions': typeof AdminSubmissionsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/companies/$slug': typeof CompaniesSlugRoute
@@ -158,6 +172,8 @@ export interface FileRoutesByTo {
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/submit-company': typeof SubmitCompanyRoute
+  '/admin/editions': typeof AdminEditionsRoute
+  '/admin/overview': typeof AdminOverviewRoute
   '/admin/submissions': typeof AdminSubmissionsRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/companies/$slug': typeof CompaniesSlugRoute
@@ -180,6 +196,8 @@ export interface FileRoutesById {
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/submit-company': typeof SubmitCompanyRoute
+  '/admin_/editions': typeof AdminEditionsRoute
+  '/admin_/overview': typeof AdminOverviewRoute
   '/admin_/submissions': typeof AdminSubmissionsRoute
   '/blog_/$slug': typeof BlogSlugRoute
   '/companies_/$slug': typeof CompaniesSlugRoute
@@ -203,6 +221,8 @@ export interface FileRouteTypes {
     | '/services'
     | '/sitemap.xml'
     | '/submit-company'
+    | '/admin/editions'
+    | '/admin/overview'
     | '/admin/submissions'
     | '/blog/$slug'
     | '/companies/$slug'
@@ -224,6 +244,8 @@ export interface FileRouteTypes {
     | '/services'
     | '/sitemap.xml'
     | '/submit-company'
+    | '/admin/editions'
+    | '/admin/overview'
     | '/admin/submissions'
     | '/blog/$slug'
     | '/companies/$slug'
@@ -245,6 +267,8 @@ export interface FileRouteTypes {
     | '/services'
     | '/sitemap.xml'
     | '/submit-company'
+    | '/admin_/editions'
+    | '/admin_/overview'
     | '/admin_/submissions'
     | '/blog_/$slug'
     | '/companies_/$slug'
@@ -267,6 +291,8 @@ export interface RootRouteChildren {
   ServicesRoute: typeof ServicesRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SubmitCompanyRoute: typeof SubmitCompanyRoute
+  AdminEditionsRoute: typeof AdminEditionsRoute
+  AdminOverviewRoute: typeof AdminOverviewRoute
   AdminSubmissionsRoute: typeof AdminSubmissionsRoute
   BlogSlugRoute: typeof BlogSlugRoute
   CompaniesSlugRoute: typeof CompaniesSlugRoute
@@ -356,6 +382,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SubmitCompanyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin_/editions': {
+      id: '/admin_/editions'
+      path: '/admin/editions'
+      fullPath: '/admin/editions'
+      preLoaderRoute: typeof AdminEditionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin_/overview': {
+      id: '/admin_/overview'
+      path: '/admin/overview'
+      fullPath: '/admin/overview'
+      preLoaderRoute: typeof AdminOverviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin_/submissions': {
       id: '/admin_/submissions'
       path: '/admin/submissions'
@@ -427,6 +467,8 @@ const rootRouteChildren: RootRouteChildren = {
   ServicesRoute: ServicesRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SubmitCompanyRoute: SubmitCompanyRoute,
+  AdminEditionsRoute: AdminEditionsRoute,
+  AdminOverviewRoute: AdminOverviewRoute,
   AdminSubmissionsRoute: AdminSubmissionsRoute,
   BlogSlugRoute: BlogSlugRoute,
   CompaniesSlugRoute: CompaniesSlugRoute,

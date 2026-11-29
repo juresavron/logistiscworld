@@ -20,8 +20,8 @@ function Page() {
   const { session, inbox } = Route.useLoaderData();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
-  if (!session.user || !inbox) return <AdminLogin configured={session.configured} />;
-  return <AdminLayout user={session.user}>
+  if (!session.user || !inbox) return <div lang="en"><AdminLogin configured={session.configured} /></div>;
+  return <div lang="en"><AdminLayout user={session.user}>
     <div className="admin-page-heading"><div><h1>Company submissions</h1><p>Review company requests. Reviewing a request does not publish a listing.</p></div><Link className="button dark" to="/admin/companies/$id" params={{ id: "new" }}>Add company</Link></div>
     <div className="catalog-toolbar">
       <span>{inbox.total} requests</span>
@@ -35,7 +35,7 @@ function Page() {
       {inbox.page > 1 && <Link className="button outline" to="/admin/submissions" search={{ ...search, page: inbox.page - 1 }}>Previous</Link>}
       {inbox.page < inbox.pages && <Link className="button outline" to="/admin/submissions" search={{ ...search, page: inbox.page + 1 }}>Next</Link>}
     </div></div>
-  </AdminLayout>;
+  </AdminLayout></div>;
 }
 function SubmissionReview({ entry }: { entry: SubmissionEntry }) {
   const router = useRouter();

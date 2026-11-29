@@ -1,3 +1,4 @@
+import { translate } from "../domain/i18n";
 import { pageHead } from "../domain/seo";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { PublicLayout } from "../components/layout";
@@ -9,11 +10,7 @@ export const Route = createFileRoute("/companies")({
   search: { middlewares: [stripSearchParams(normalizeSloveniaSearch({}))] },
   loaderDeps: ({ search }) => search,
   loader: ({ deps }) => getDirectory({ data: deps }),
-  head: () => pageHead(
-    "Slovenia Logistics Company Directory",
-    "Search Slovenian logistics companies by service, office city and international coverage. View published company profiles and contact providers directly.",
-    "/companies",
-  ),
+  head: ({ match }) => pageHead(translate(match.context.edition.locale, "Slovenia Logistics Company Directory"), translate(match.context.edition.locale, "Search Slovenian logistics companies by service, office city and international coverage. View published company profiles and contact providers directly."), "/companies", match.context.edition),
   component: Page,
 });
 function Page() {
