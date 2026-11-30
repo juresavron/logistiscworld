@@ -57,10 +57,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
     <div className="edition-utility"><div className="wrap"><span>SLOVENIA / FREIGHT & LOGISTICS</span><span>Slovenian companies · Direct contact</span></div></div>
     <header ref={header} className="site-header" data-menu-open={menu} onBlur={event => { if (menu && event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) setMenu(false); }}><div className="nav-inner">
       <DirectoryBrand/>
-
-      <nav id="main-navigation" className={menu ? "main-nav open" : "main-nav"} aria-label="Main navigation" onBlur={event => {
-        if (menu && event.relatedTarget instanceof Node && !header.current?.contains(event.relatedTarget)) setMenu(false);
-      }}>
+      <nav id="main-navigation" className={menu ? "main-nav open" : "main-nav"} aria-label="Main navigation">
         <Link to="/companies" search={{ ...emptySearch, office: "SI" }} data-active={path === "/" || path.startsWith("/companies")} aria-current={path === "/companies" ? "page" : path === "/" || path.startsWith("/companies") ? "true" : undefined} onClick={closeMenu}>Find a company</Link>
         <Link to="/services" data-active={path.startsWith("/services")} aria-current={path === "/services" ? "page" : path.startsWith("/services") ? "true" : undefined} onClick={closeMenu}>Services</Link>
         <Link to="/locations" data-active={path.startsWith("/locations")} aria-current={path === "/locations" ? "page" : path.startsWith("/locations") ? "true" : undefined} onClick={closeMenu}>Locations</Link>
