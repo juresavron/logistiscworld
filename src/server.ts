@@ -30,6 +30,9 @@ export default {
     if (edition && url.origin !== edition.origin && !/^\/(admin|_serverFn)(\/|$)/.test(url.pathname)) {
       return Response.redirect(edition.origin + url.pathname + url.search, 301);
     }
+    if (url.pathname === "/sitemap.txt") {
+      return (await import("./server/seo-handlers.server")).sitemapResponse(request, "text");
+    }
     const response = await handler(request, ...args);
     if (edition) response.headers.set("Content-Language", edition.locale);
     return response;
