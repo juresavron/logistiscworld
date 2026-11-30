@@ -20,6 +20,7 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SubmitCompanyRouteImport } from './routes/submit-company'
+import { Route as AdminAnalyticsRouteImport } from './routes/admin_.analytics'
 import { Route as AdminEditionsRouteImport } from './routes/admin_.editions'
 import { Route as AdminOverviewRouteImport } from './routes/admin_.overview'
 import { Route as AdminSubmissionsRouteImport } from './routes/admin_.submissions'
@@ -86,6 +87,11 @@ const SubmitCompanyRoute = SubmitCompanyRouteImport.update({
   path: '/submit-company',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
+  id: '/admin_/analytics',
+  path: '/admin/analytics',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminEditionsRoute = AdminEditionsRouteImport.update({
   id: '/admin_/editions',
   path: '/admin/editions',
@@ -149,6 +155,7 @@ export interface FileRoutesByFullPath {
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/submit-company': typeof SubmitCompanyRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/editions': typeof AdminEditionsRoute
   '/admin/overview': typeof AdminOverviewRoute
   '/admin/submissions': typeof AdminSubmissionsRoute
@@ -172,6 +179,7 @@ export interface FileRoutesByTo {
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/submit-company': typeof SubmitCompanyRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/editions': typeof AdminEditionsRoute
   '/admin/overview': typeof AdminOverviewRoute
   '/admin/submissions': typeof AdminSubmissionsRoute
@@ -196,6 +204,7 @@ export interface FileRoutesById {
   '/services': typeof ServicesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/submit-company': typeof SubmitCompanyRoute
+  '/admin_/analytics': typeof AdminAnalyticsRoute
   '/admin_/editions': typeof AdminEditionsRoute
   '/admin_/overview': typeof AdminOverviewRoute
   '/admin_/submissions': typeof AdminSubmissionsRoute
@@ -221,6 +230,7 @@ export interface FileRouteTypes {
     | '/services'
     | '/sitemap.xml'
     | '/submit-company'
+    | '/admin/analytics'
     | '/admin/editions'
     | '/admin/overview'
     | '/admin/submissions'
@@ -244,6 +254,7 @@ export interface FileRouteTypes {
     | '/services'
     | '/sitemap.xml'
     | '/submit-company'
+    | '/admin/analytics'
     | '/admin/editions'
     | '/admin/overview'
     | '/admin/submissions'
@@ -267,6 +278,7 @@ export interface FileRouteTypes {
     | '/services'
     | '/sitemap.xml'
     | '/submit-company'
+    | '/admin_/analytics'
     | '/admin_/editions'
     | '/admin_/overview'
     | '/admin_/submissions'
@@ -291,6 +303,7 @@ export interface RootRouteChildren {
   ServicesRoute: typeof ServicesRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SubmitCompanyRoute: typeof SubmitCompanyRoute
+  AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminEditionsRoute: typeof AdminEditionsRoute
   AdminOverviewRoute: typeof AdminOverviewRoute
   AdminSubmissionsRoute: typeof AdminSubmissionsRoute
@@ -382,6 +395,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SubmitCompanyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin_/analytics': {
+      id: '/admin_/analytics'
+      path: '/admin/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AdminAnalyticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin_/editions': {
       id: '/admin_/editions'
       path: '/admin/editions'
@@ -467,6 +487,7 @@ const rootRouteChildren: RootRouteChildren = {
   ServicesRoute: ServicesRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SubmitCompanyRoute: SubmitCompanyRoute,
+  AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminEditionsRoute: AdminEditionsRoute,
   AdminOverviewRoute: AdminOverviewRoute,
   AdminSubmissionsRoute: AdminSubmissionsRoute,

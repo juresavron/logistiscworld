@@ -7,6 +7,7 @@
   "workers_dev": true,
   "keep_vars": true,
   "vars": { "PUBLIC_INDEXING_ENABLED": "true" },
+  "analytics": { "binding": "ANALYTICS_SQL" },
   "analytics_engine_datasets": [{ "binding": "REFERRALS", "dataset": "logisticsworld_referrals" }],
   "routes": [
     { "pattern": "logisticsworld.eu", "custom_domain": true },

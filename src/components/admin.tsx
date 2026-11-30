@@ -5,6 +5,7 @@ import {
   Building2,
   CircleHelp,
   LayoutGrid,
+  BarChart3,
   Plus,
   Search,
   Inbox,
@@ -51,7 +52,7 @@ function AdminLoginForm({ configured }: { configured: boolean }) {
     <Link to="/" search={emptySearch}>Return to the directory</Link>
   </main>;
 }
-export function AdminLayout({ children, user }: { children: React.ReactNode; user: NonNullable<AdminSession["user"]> }) {
+export function AdminLayout({ children, user, analyticsFilter }: { children: React.ReactNode; user: NonNullable<AdminSession["user"]>; analyticsFilter?: {locale: "all" | "en" | "de" | "it" | "hu" | "cs" | "sk" | "pl"; onChange: (locale: "all" | "en" | "de" | "it" | "hu" | "cs" | "sk" | "pl") => void} }) {
   const router = useRouter();
   const [error, setError] = useState("");
   const path = useRouterState({ select: state => state.location.pathname });
@@ -60,8 +61,9 @@ export function AdminLayout({ children, user }: { children: React.ReactNode; use
   const mobileToggle = useRef<HTMLButtonElement>(null);
   const preferenceKey = "logistics-slovenia:admin-edition";
   const languageNames = { en: "English", de: "German", it: "Italian", hu: "Hungarian", cs: "Czech", sk: "Slovak", pl: "Polish" };
-  const selectedEdition = editions.find(edition => edition.origin === selectedOrigin);
-  const pageTitle = path === "/admin/overview" ? "Overview" : path === "/admin/editions" ? "Language editions"
+  const effectiveOrigin = analyticsFilter ? editions.find(e=>e.locale===analyticsFilter.locale)?.origin ?? "all" : selectedOrigin;
+  const selectedEdition = editions.find(edition => edition.origin === effectiveOrigin);
+  const pageTitle = path === "/admin/analytics" ? "Analytics" : path === "/admin/overview" ? "Overview" : path === "/admin/editions" ? "Language editions"
     : path === "/admin/submissions" ? "Company submissions" : path.startsWith("/admin/companies/") ? "Company editor" : "Company catalog";
   useEffect(() => { setMobileOpen(false); }, [path]);
   useEffect(() => {
@@ -73,6 +75,7 @@ export function AdminLayout({ children, user }: { children: React.ReactNode; use
   const changeEdition = (value: string) => {
     if (value !== "all" && !editions.some(edition => edition.origin === value)) return;
     setSelectedOrigin(value);
+    if (analyticsFilter) analyticsFilter.onChange(editions.find(e=>e.origin===value)?.locale ?? "all");
     try { sessionStorage.setItem(preferenceKey, value); } catch { /* Private browsing may reject preferences. */ }
   };
   return (
@@ -85,6 +88,7 @@ export function AdminLayout({ children, user }: { children: React.ReactNode; use
         }}>
           <div className="admin-nav-group"><span className="admin-nav-label">Workspace</span>
             <Link to="/admin/overview" aria-label="Overview" title="Overview"><LayoutGrid size={18}/><span className="admin-nav-text">Overview</span></Link>
+            {user.role === "administrator" && <Link to="/admin/analytics" search={{days:7,locale:"all"}} aria-label="Analytics" title="Analytics"><BarChart3 size={18}/><span className="admin-nav-text">Analytics</span></Link>}
           </div>
           <div className="admin-nav-group"><span className="admin-nav-label">Operations</span>
             <Link to="/admin/submissions" search={{ status: "pending", page: 1 }} aria-label="Company submissions" title="Company submissions"><Inbox size={18}/><span className="admin-nav-text">Company submissions</span></Link>
@@ -109,16 +113,16 @@ export function AdminLayout({ children, user }: { children: React.ReactNode; use
           <button className="icon-button admin-sidebar-toggle" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => setCollapsed(!collapsed)}>{collapsed ? <PanelLeftOpen size={18}/> : <PanelLeftClose size={18}/>}</button>
           <button ref={mobileToggle} className="icon-button admin-mobile-nav-toggle" aria-label={mobileOpen ? "Close admin navigation" : "Open admin navigation"} aria-expanded={mobileOpen} aria-controls="admin-navigation" onClick={() => setMobileOpen(!mobileOpen)}><Menu size={19}/></button>
           <nav className="admin-breadcrumb" aria-label="Admin breadcrumbs"><Link to="/admin/overview">Admin</Link><ChevronRight size={14}/><span aria-current="page">{pageTitle}</span></nav>
-          <label className="admin-edition-picker"><Globe size={15}/><select aria-label="Edition context" value={selectedOrigin} onChange={event => changeEdition(event.target.value)}>
-            <option value="all">All editions · Shared catalog</option>
+          <label className="admin-edition-picker"><Globe size={15}/><select aria-label="Edition context" value={effectiveOrigin} onChange={event => changeEdition(event.target.value)}>
+            <option value="all">{analyticsFilter ? "All editions · Analytics" : "All editions · Shared catalog"}</option>
             {editions.map(edition => <option key={edition.origin} value={edition.origin}>{languageNames[edition.locale]} — {new URL(edition.origin).hostname}</option>)}
           </select></label>
           <button className="text-link admin-signout" aria-label="Sign out" onClick={async () => { try { await signOut(); await router.invalidate(); } catch { setError("Could not sign out. Please retry."); } }}><LogOut size={15}/><span>Sign out</span></button>
         </div>
         <div className="admin-demo-note">
           <strong>{selectedEdition ? `${languageNames[selectedEdition.locale]} · ${new URL(selectedEdition.origin).hostname}` : "Shared Slovenian catalog"}</strong>
-          <span> Company edits apply across editions. Draft changes become public only after publication.</span>
-          {selectedEdition && <span> The selected edition uses the shared catalog; this selector does not check domain health.</span>}
+          <span>{analyticsFilter ? " Audience and quote activity for the selected language editions." : " Company edits apply across editions. Draft changes become public only after publication."}</span>
+          {selectedEdition && !analyticsFilter && <span> The selected edition uses the shared catalog; this selector does not check domain health.</span>}
           {error && <span role="alert">{error}</span>}
         </div>
         <main id="main-content" className="admin-content">

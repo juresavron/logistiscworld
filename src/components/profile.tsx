@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowUpRight, ChevronDown, MapPin } from "lucide-react";
 import { countryName, serviceName, safeContactHref, type Company } from "../domain/company";
 import { Monogram, ServiceIcon } from "./ui";
 import { CompanyCard } from "./company-card";
-import { FeaturedBadge, MediaSpedQuoteLink, MediaSpedShipmentNeeds } from "./featured-partner";
+import { MediaSpedQuoteLink } from "./featured-partner";
 
 function ContactLink({ channel, value, label, primary = false }: { channel: "website" | "email" | "phone"; value?: string; label?: string; primary?: boolean }) {
   const href = safeContactHref(channel, value ?? "");
@@ -35,7 +35,6 @@ export function Profile({ company: c, similar }: { company: Company; similar: Co
         <div className="profile-identity">
           <Monogram company={c} large/>
           <div className="profile-heading">
-            {c.featured && <FeaturedBadge/>}
             <span className="eyebrow">{c.types.join(" · ")}</span>
             <h1>{c.name}</h1>
             <div className="profile-meta">
@@ -43,7 +42,6 @@ export function Profile({ company: c, similar }: { company: Company; similar: Co
               {c.isSample && <span className="sample-label">Sample company</span>}
             </div>
             <p className="profile-summary">{c.summary}</p>
-            {c.featured && <div className="profile-featured-disclosure">Promotional placement. Mediašped is affiliated with the directory operator. <Link to="/methodology" hash="featured-placements">About featured placements</Link></div>}
           </div>
         </div>
       </div>
@@ -51,7 +49,6 @@ export function Profile({ company: c, similar }: { company: Company; similar: Co
     <div className="wrap profile-layout">
       <ContactPanel company={c}/>
       <div className="profile-body">
-        {c.slug === "mediasped" && <MediaSpedShipmentNeeds/>}
         <section id="services" className="profile-section profile-services">
           <h2>Services & coverage</h2>
           <p className="section-caption">Confirm availability and destinations with the company.</p>

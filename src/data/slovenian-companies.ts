@@ -472,9 +472,9 @@ export const slovenianCompanies: Company[] = [
       "Rail and intermodal transport",
       "Customs clearance and warehousing"
     ],
-    "listingNote": "Contact details and service categories were checked against Mediašped’s official website. Mediašped is affiliated with the directory operator and receives promotional placement, labelled Featured partner. Placement is not an independent quality ranking or customer vote. Shipment examples are enquiry starting points, not confirmed service availability.",
+    "listingNote": "Contact details and service categories were checked against Mediašped’s official website. Mediašped is affiliated with the directory operator. Its listing uses the same presentation and ordering as other companies.",
     "additionalSources": [],
-    "featured": true
+    "featured": false
   },
   {
     "id": "si-alpha-polaris",

@@ -102,7 +102,7 @@ try {
   assert.ok(!seoPage.html.includes('href="/?office='),'The logo and home links omit the market default');
   for(const path of ['/companies?q=Koper','/companies?city=Koper','/companies?page=2','/admin','/admin/overview','/admin/editions','/admin/submissions','/submit-company']) {
     const loaded=await page(path);
-    const robots=['/admin/overview','/admin/editions'].includes(path)?'noindex, nofollow':'noindex, follow';
+    const robots=['/admin/overview','/admin/editions','/admin/analytics'].includes(path)?'noindex, nofollow':'noindex, follow';
     assert.ok(loaded.html.includes(`content="${robots}"`),path+' retains its route-specific indexing restriction');
   }
   const sitemap=await page('/sitemap.xml');
@@ -132,7 +132,7 @@ try {
   assert.ok(!submissionPage.html.includes(submission.email));
   let loaded=await page('/admin');
   assert.equal(loaded.response.status,200); assert.ok(loaded.html.includes('Sign in')); assert.ok(!loaded.html.includes('Save draft'));
-  for (const path of ['/admin/overview','/admin/editions']) {
+  for (const path of ['/admin/overview','/admin/editions','/admin/analytics']) {
     const anonymous=await page(path);
     assert.equal(anonymous.response.status,200);
     assert.equal(anonymous.response.headers.get('cache-control'),'private, no-store');
@@ -140,6 +140,7 @@ try {
     assert.ok(!anonymous.html.includes('Pending submissions</h2>') && !anonymous.html.includes('Configured language domains and public-content message inventory'));
   }
   await assert.rejects(()=>call('getAdminCatalog',undefined,'GET'));
+  await assert.rejects(()=>call('getAnalytics',{days:7,locale:'all'},'GET'));
   await call('signIn',{email:'admin@example.test',password:'test-password'});
   assert.ok(/HttpOnly/i.test(setCookie)); assert.ok(/Secure/i.test(setCookie)); assert.ok(/SameSite=Strict/i.test(setCookie));
   loaded=await page('/admin'); assert.ok(loaded.html.includes('Company catalog</h1>')); assert.equal(loaded.response.headers.get('cache-control'),'private, no-store');
@@ -162,10 +163,15 @@ try {
   assert.ok(!loaded.html.includes('Noindex until release approval') && !loaded.html.includes('Translation and release pending'),'Edition inventory does not restore obsolete draft release gates');
   assert.ok(loaded.html.includes('not translation completion percentages'),'Translation inventory does not make a completion claim');
   assert.ok(loaded.html.includes('Freight Slovenia'),'Private administration retains the proper brand');
+  loaded=await page('/admin/analytics');
+  assert.equal(loaded.response.status,200);assert.equal(loaded.response.headers.get('cache-control'),'private, no-store');
+  assert.ok(loaded.html.includes('<h1>Analytics</h1>'));assert.ok(loaded.html.includes('Analytics is temporarily unavailable'),'Node checks honestly report absent Cloudflare Analytics binding');
   loaded=await page('/admin/submissions'); assert.ok(loaded.html.includes(submission.email)); assert.equal(loaded.response.headers.get('cache-control'),'private, no-store');
   // Route visibility follows active membership; publication permissions still
   // distinguish editors from administrators at the server function boundary.
   claims=editor;
+  await assert.rejects(()=>call('getAnalytics',{days:7,locale:'all'},'GET'),'Editors cannot query private traffic');
+  loaded=await page('/admin/analytics');assert.ok(loaded.html.includes('Administrator access is required for analytics.'));
   loaded=await page('/admin/overview');
   assert.equal(loaded.response.status,200);
   assert.equal(loaded.response.headers.get('cache-control'),'private, no-store');
@@ -178,7 +184,7 @@ try {
   await assert.rejects(()=>call('saveCompany',{draft:company,expectedVersion:1,publish:true}),'Editors cannot publish through direct server functions');
   await assert.rejects(()=>call('archiveCompany',{id:company.id,expectedVersion:1}),'Editors cannot archive through direct server functions');
   claims=outsider;
-  for(const path of ['/admin/overview','/admin/editions']) {
+  for(const path of ['/admin/overview','/admin/editions','/admin/analytics']) {
     loaded=await page(path);
     assert.equal(loaded.response.status,200);
     assert.equal(loaded.response.headers.get('cache-control'),'private, no-store');
@@ -186,6 +192,7 @@ try {
     assert.ok(!loaded.html.includes('Pending submissions</h2>') && !loaded.html.includes('Configured language domains and public-content message inventory'),'An Auth account without membership cannot read administrative views');
   }
   await assert.rejects(()=>call('getAdminCatalog',undefined,'GET'));
+  await assert.rejects(()=>call('getAnalytics',{days:7,locale:'all'},'GET'));
   await assert.rejects(()=>call('getSubmissionInbox',{status:'all',page:1},'GET'));
   claims=admin;
   await call('reviewSubmission',{id:submission.requestId,expectedVersion:1,status:'reviewed',note:'Evidence checked privately.'});
@@ -213,13 +220,14 @@ try {
   loaded=await page('/companies/abc-logistika'); assert.ok(!loaded.html.includes('href="/companies/mediasped"'),'Archived company is absent from related listings');
   await db.query('update public.admin_memberships set active=false where user_id=$1',[admin]);
   loaded=await page('/admin'); assert.ok(!loaded.html.includes('Company catalog</h1>'),'Revoked membership cannot read the private catalog');
-  for(const path of ['/admin/overview','/admin/editions']) {
+  for(const path of ['/admin/overview','/admin/editions','/admin/analytics']) {
     loaded=await page(path);
     assert.equal(loaded.response.status,200);
     assert.equal(loaded.response.headers.get('cache-control'),'private, no-store');
     assert.ok(loaded.html.includes('Sign in') && !loaded.html.includes('Pending submissions</h2>') && !loaded.html.includes('Configured language domains and public-content message inventory'),'Revocation protects '+path);
   }
   await assert.rejects(()=>call('getAdminCatalog',undefined,'GET'));
+  await assert.rejects(()=>call('getAnalytics',{days:7,locale:'all'},'GET'));
   await assert.rejects(()=>call('getSubmissionInbox',{status:'all',page:1},'GET'));
   await call('signOut'); assert.ok(/Max-Age=0/i.test(setCookie));
   console.log(`PASS: built-server login, private overview/edition inventory, editor and nonmember boundaries, drafts, publication, conflicts, CSRF, archival, revocation and logout (${networkCalls} emulated service requests).`);

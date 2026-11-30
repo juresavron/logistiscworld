@@ -4,13 +4,13 @@ import server from '../dist/server/server.js';
 const cases = [
   ['/', 200, 'Freight forwarders'],
   ['/?q=zzzznonexistent', 200, 'No companies match'],
-  ['/?q=Koper', 200, 'Mediašped'],
+  ['/?q=Koper', 200, 'Koper'],
   ['/?services=customs', 200, 'Customs clearance'],
   ['/?coverage=HR&type=Carrier', 200, 'Transport Starin'],
   ['/?capabilities=Refrigerated%20cargo', 200, 'No companies match'],
-  ['/companies', 200, 'Mediašped'],
+  ['/companies', 200, '2HM Logistics'],
   ['/companies?office=SI', 200, 'in Slovenia.'],
-  ['/companies?office=IT', 200, 'Mediašped'],
+  ['/companies?office=IT', 200, '2HM Logistics'],
   ['/companies?coverage=HR', 200, 'Transport Starin'],
   ['/companies?q=zzzznonexistent', 200, 'No companies'],
   ['/companies/mediasped', 200, 'Mediašped'],
@@ -31,6 +31,7 @@ const cases = [
   ['/locations/slovenia', 200, 'Slovenia'],
   ['/admin', 200, 'awaiting database setup'],
   ['/admin/overview', 200, 'awaiting database setup'],
+  ['/admin/analytics', 200, 'awaiting database setup'],
   ['/admin/editions', 200, 'awaiting database setup'],
   ['/admin/companies/si-mediasped', 200, 'awaiting database setup'],
   ['/admin/submissions', 200, 'awaiting database setup'],
@@ -64,11 +65,11 @@ for (const [path, status, content] of cases) {
     assert.ok(html.includes('<title>Freight Forwarders in Slovenia | Freight Slovenia</title>'), 'Homepage search title');
     assert.ok(/<h1>Freight forwarders <em>in Slovenia\.<\/em><\/h1>/.test(html), 'Primary keyword in rendered H1');
     assert.ok(!html.includes('href="/?q='),'Navigation does not serialize empty search defaults');
-    assert.ok(html.indexOf('href="/companies/mediasped"') < html.indexOf('href="/companies/abc-logistika"'), 'Mediašped is the first default result');
+    assert.ok(!html.includes('freight-record--featured'), 'Company cards use the same regular presentation');
     assert.ok(html.includes('How to choose a freight forwarder in Slovenia'), 'Buyer guidance is server rendered');
     assert.ok(html.includes('https://freightforwarderslovenia.eu/'), 'Canonical uses the custom domain');
     assert.ok(html.includes('A little clarity before you ship.'), 'Homepage includes latest guides');
-    assert.ok(html.includes('placement=homepage&amp;content=featured'), 'Homepage quotation link identifies the placement');
+    assert.ok(!html.includes('record-featured-note'), 'No promotional card badge');
   }
   if (path === '/companies?office=SI') {
     assert.ok(html.includes('aria-controls="extra-filters"'), 'Additional filters have an accessible disclosure control');
@@ -82,11 +83,11 @@ for (const [path, status, content] of cases) {
     }
   }
   if (path === '/services/customs') {
-    assert.ok(html.includes('placement=service&amp;content=customs'), 'Service-page quote links preserve their service source');
+    assert.ok(!html.includes('Featured logistics partner'), 'Services have no featured company banner');
     assert.ok(!html.includes('placement=directory&amp;content=listing'), 'Service result cards retain the service source');
   }
   if (path.startsWith('/blog/') && status === 200) {
-    assert.ok(html.includes(`placement=blog&amp;content=${path.split('/').pop()}`), 'Article quote link identifies the originating article');
+    assert.ok(!html.includes('Featured logistics partner'), 'Guides have no featured company banner');
     assert.ok(html.includes(`rel="canonical" href="https://freightforwarderslovenia.eu${path}"`), 'Article has its own canonical URL');
     assert.ok(html.includes('property="og:type" content="article"'), 'Article social metadata');
     const schemas = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(match=>JSON.parse(match[1]));
@@ -103,8 +104,8 @@ for (const [path, status, content] of cases) {
     assert.ok(!html.includes('>Mediašped</a>'), 'Homepage preserves the company type and coverage filters');
   }
   if (path === '/companies/mediasped') {
-    assert.ok(html.includes('Featured partner'), 'Promotional company placement is labelled');
-    assert.ok(html.includes('Start with your shipment'), 'Mediašped profile helps visitors prepare an enquiry');
+    assert.ok(!html.includes('class="featured-badge"'), 'Company profile has the regular layout');
+    assert.ok(!html.includes('Start with your shipment'), 'No Mediašped-only promotional section');
     assert.ok(html.includes('/go/mediasped?placement=profile&amp;content=mediasped'), 'Profile has a source-tagged quotation link');
     assert.ok(html.includes('href="mailto:info@mediasped.com"'), 'Real email is actionable');
     assert.ok(html.includes('href="tel:+38641728712"'), 'Real phone is actionable');
@@ -134,7 +135,7 @@ for (const [path, status, content] of cases) {
     assert.ok(!html.includes('>Countries</a>'), `${path}: no country browsing in public navigation`);
   }
   if (status === 200) {
-    const robots = ['/admin/overview','/admin/editions'].includes(path) ? 'noindex, nofollow' : 'noindex, follow';
+    const robots = ['/admin/overview','/admin/editions','/admin/analytics'].includes(path) ? 'noindex, nofollow' : 'noindex, follow';
     assert.ok(html.includes(`content="${robots}"`), `${path}: working preview retains its route-specific indexing restriction`);
     assert.equal((html.match(/<title>/g) || []).length, 1, `${path}: one resolved title`);
   }
