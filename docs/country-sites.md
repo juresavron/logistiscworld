@@ -14,7 +14,7 @@ notes that called these domains pending, withheld their sitemaps, or described
 public prose as untranslated are obsolete.
 
 The current working change reconciles that release with an OnlyWorld-style
-administration workspace and the **Logistics Slovenia** display brand. Those
+administration workspace and the **Freight Slovenia** display brand. Those
 new brand/admin changes are local and awaiting deployment. Do not describe
 them as published until the new deployed version is recorded and checked.
 

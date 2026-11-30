@@ -19,7 +19,7 @@ export const Route = createFileRoute("/admin_/overview")({
     return { session, entries, pendingSubmissions: inbox.total };
   },
   staleTime: 0,
-  head: () => ({ meta: [{ title: "Overview | Logistics Slovenia" }, { name: "robots", content: "noindex, nofollow" }] }),
+  head: () => ({ meta: [{ title: "Overview | Freight Slovenia" }, { name: "robots", content: "noindex, nofollow" }] }),
   component: Page,
 });
 

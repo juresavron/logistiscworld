@@ -1,4 +1,4 @@
-# Logistics Slovenia administration
+# Freight Slovenia administration
 
 This change adapts the owner's OnlyWorld reference to administration of one
 shared Slovenian logistics catalog. The reference repository,
@@ -7,7 +7,7 @@ shared Slovenian logistics catalog. The reference repository,
 sidebar, collapsible navigation, breadcrumb bar, visible site context and
 action-oriented overview inform the local design.
 
-The **Logistics Slovenia** display brand and new overview/edition screens are
+The **Freight Slovenia** display brand and new overview/edition screens are
 local changes reconciled with the deployed seven-language source baseline
 `b5eaec844c54c0c4505965f77c878b17e374dc1c`. They have not been published
 by this local work. The operator interface remains English; public editions

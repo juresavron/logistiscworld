@@ -1,7 +1,7 @@
 # Cloudflare Workers deployment
 
 Worker name: `logisticsworld`. Repository: `juresavron/logistiscworld`.
-The public display brand in the pending local change is **Logistics Slovenia**;
+The public display brand in the pending local change is **Freight Slovenia**;
 that rename does not change infrastructure, database or analytics identifiers.
 
 ## Current production baseline and pending release

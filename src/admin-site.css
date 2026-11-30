@@ -1,11 +1,11 @@
 /* Admin uses the same identity and readable controls as the public directory. */
 .admin-shell {
-  --ink: #202628; --forest: #252c2f; --forest-deep: #101719;
+  --ink: #202628; --forest: #1b2a32; --forest-deep: #101719;
   --cream: #f6f7f8; --soft: #edf0f1; --line: #dce1e3;
-  --muted: #59656a; --orange: #f5ce46; --accent: #f5ce46;
+  --muted: #59656a; --orange: #f2c744; --accent: #f2c744;
   display: grid; grid-template-columns: 248px minmax(0,1fr);
   min-height: 100vh; background: var(--cream); color: var(--ink);
-  font-family: "Inter", "Aptos", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 16px;
 }
 .admin-shell h1, .admin-shell h2, .admin-shell h3 { font-family: inherit; font-weight: 650; color: var(--ink); }
@@ -144,7 +144,7 @@
   .admin-shell .coverage-choices { grid-template-columns: 1fr 1fr; margin-left: 0; }
   .admin-shell .office-editor { padding: 18px; }
 }
-.admin-signin { max-width: 440px; margin: 12vh auto; padding: 24px; }
+.admin-signin { max-width: 460px; margin: clamp(32px,10vh,100px) auto; padding: 32px; border: 1px solid #dce3e7; border-radius: 14px; background: #fff; box-shadow: 0 10px 40px #1b2a3208; }
 .admin-signin h1 { margin: 32px 0 16px; }
 .admin-signin form { display: grid; gap: 16px; margin-bottom: 24px; }
 .admin-signin > a:last-child { display: inline-block; margin-top: 24px; }
@@ -225,3 +225,14 @@
   .admin-edition-picker { max-width: 43vw; }
   .admin-shell .admin-page-heading .workspace-label { margin: 0 0 8px; }
 }
+
+.admin-signin .directory-wordmark { margin-bottom: 36px; }
+.admin-signin h1 { letter-spacing: -.035em; }
+@media(max-width:520px) { .admin-signin { width: calc(100% - 32px); padding: 28px 24px; } }
+
+.admin-signin h1 { font-size: 32px; line-height: 1.15; margin: 0 0 18px; }
+.admin-signin .field > span { font-size: 14px; }
+.admin-signin .field input { font-size: 16px; min-height: 48px; border-radius: 8px; }
+.admin-signin .button { min-height: 48px; border-radius: 8px; font-size: 15px; }
+.admin-signin p { font-size: 16px; line-height: 1.7; }
+.admin-signin > a:last-child { font-size: 14px; line-height: 1.5; }

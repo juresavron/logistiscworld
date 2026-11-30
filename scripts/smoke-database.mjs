@@ -161,7 +161,7 @@ try {
   assert.equal((editionTableBody.match(/<tr\b/g)||[]).length,7,'Edition inventory reflects seven active language domains');
   assert.ok(!loaded.html.includes('Noindex until release approval') && !loaded.html.includes('Translation and release pending'),'Edition inventory does not restore obsolete draft release gates');
   assert.ok(loaded.html.includes('not translation completion percentages'),'Translation inventory does not make a completion claim');
-  assert.ok(loaded.html.includes('Logistics Slovenia'),'Private administration retains the proper brand');
+  assert.ok(loaded.html.includes('Freight Slovenia'),'Private administration retains the proper brand');
   loaded=await page('/admin/submissions'); assert.ok(loaded.html.includes(submission.email)); assert.equal(loaded.response.headers.get('cache-control'),'private, no-store');
   // Route visibility follows active membership; publication permissions still
   // distinguish editors from administrators at the server function boundary.

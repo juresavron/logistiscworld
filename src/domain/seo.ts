@@ -3,7 +3,7 @@ export const siteOrigin = editions[0].origin;
 
 export function pageHead(title: string, description: string, path: string, settings: EditionSettings = defaultSettings) {
   const { edition, messages } = settings;
-  title = translate(`${title} | Logistics Slovenia`, messages);
+  title = translate(`${title} | Freight Slovenia`, messages);
   description = translate(description, messages);
   const url = new URL(path, edition.origin).href;
   return {
@@ -14,7 +14,7 @@ export function pageHead(title: string, description: string, path: string, setti
       { property: "og:description", content: description },
       { property: "og:url", content: url },
       { property: "og:type", content: "website" },
-      { property: "og:site_name", content: "Logistics Slovenia" },
+      { property: "og:site_name", content: "Freight Slovenia" },
       { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: url }, ...editions.map(alternate => ({ rel: "alternate", hrefLang: alternate.locale, href: new URL(path, alternate.origin).href })), { rel: "alternate", hrefLang: "x-default", href: new URL(path, editions[0].origin).href }],
