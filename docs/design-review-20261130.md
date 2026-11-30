@@ -28,3 +28,5 @@ Reviewed 30 November 2026. This release renames the public brand across all seve
 - Primary measured colour pairs: white on charcoal 14.75:1, charcoal on yellow 9.15:1, and muted body text on white 6.01:1.
 
 Browser review used the in-app Chromium browser and an isolated Cloudflare Worker with sourced catalog fixtures, no production domains or database bindings, separate referral analytics, and indexing disabled. The preview-only locale selector was injected during its build; it is not part of production source. No customer enquiry or company submission was sent. Hosted authenticated administration was not signed into; its protected workflows were checked using the emulated database boundary. This is not a cross-browser certification or a full accessibility audit.
+
+Production readback confirmed Freight Slovenia branding on all seven domains, a 77px closed tablet header, and working public submission and protected sign-in forms with no horizontal overflow at 320px. The form notice was increased to the shared 16px body size after this final review. No form was submitted.
