@@ -12,7 +12,7 @@ Reviewed 30 November 2026. This release renames the public brand across all seve
 | Search and filters | Search relied on its placeholder; filter styling differed from the other controls. | A visible label, clear focus treatment, consistent control sizes and service chips make the directory easier to scan and operate. |
 | Content styling | Text sizes, card borders and spacing differed between page types. | Shared neutral colours, readable body text, rounded controls, contained logos and consistent spacing connect directory cards, profiles, service pages, articles and forms. |
 | Footer | Small links and a single undifferentiated row offered little navigation. | Grouped directory and guide links, a clear brand statement and all seven language links provide a useful second navigation. |
-| Tablet spacing | A final browser pass found inherited padding making the closed tablet header 100px tall. | Explicitly reset navigation padding while preserving the mobile menu's own spacing. |
+| Tablet spacing | A final browser pass found inherited padding making the closed tablet header 100px tall. | Use one grid row when the tablet menu is closed, reset the inherited row gap, and add a second row only while the menu is open. |
 
 ## Validation
 
