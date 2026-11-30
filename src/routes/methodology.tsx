@@ -42,13 +42,9 @@ export const Route = createFileRoute("/methodology")({
           </section>
           <section id="featured-placements">
             <span className="step-number">03</span>
-            <h2>Featured placement stays visible.</h2>
+            <h2>Mediašped and directory ownership.</h2>
             <p>
-              Mediašped is affiliated with the directory operator and receives
-              promotional placement, labelled “Featured partner”. Placement does
-              not represent an independent quality ranking or customer vote.
-              Company filters and alphabetical sorting still apply to featured listings.
-              Promotional quote links are marked as sponsored.
+              Mediašped is affiliated with the directory operator. Its listing uses the same style and alphabetical ordering as other companies. A promotional activity card can link to its profile after a real visit within the last six hours. This is not an independent recommendation.
             </p>
           </section>
           <section>
@@ -60,6 +56,7 @@ export const Route = createFileRoute("/methodology")({
               intermediary in this release.
             </p>
             <p>Mediašped quote links open Mediašped’s own quotation form. They carry a source tag identifying the Freight Slovenia page or placement. We record aggregate outbound handoffs by source, without names, contact details, IP addresses, cookies or visitor identifiers in those analytics events. Handoffs are not confirmed enquiries or customer reviews.</p>
+          <p>We also measure public page views, referring websites, devices and countries in aggregate. We do not store IP addresses, analytics cookies or visitor identifiers. Browser privacy opt-outs are respected. Activity cards never identify visitors.</p>
           </section>
         </div>
         <div className="notice-panel">

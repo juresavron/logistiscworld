@@ -32,7 +32,7 @@ try {
   await asRole('anon',null,async () => {
     const result = await rpc('select public.search_companies($1) result',[{}]);
     check(result.total,25,'All 25 launch listings are published');
-    check(result.companies[0].id,'si-mediasped','Featured partner appears first');
+    check(result.companies[0].id,'si-2hm-logistics','Regular listings use alphabetical default ordering');
     const named=await rpc('select public.search_companies($1) result',[{sort:'name'}]);
     assert.notEqual(named.companies[0].id,'si-mediasped'); assertions++;
     check((await rpc('select public.search_companies($1) result',[{q:'mediasped'}])).total,1,'Accent-insensitive search');
@@ -59,7 +59,7 @@ try {
     check(result.published.summary,original.summary,'Draft cannot leak into public data');
     check((await db.query('select * from public.admin_memberships')).rows.length,1,'Only own membership visible');
     await rejects(()=>db.query('select public.save_company($1,2,true)',[changed]),'42501','Editor cannot publish');
-    await rejects(()=>db.query('select public.save_company($1,2,false)',[{...changed,featured:false}]),'42501','Editor cannot change paid placement');
+    await rejects(()=>db.query('select public.save_company($1,2,false)',[{...changed,featured:true}]),'42501','Editor cannot change paid placement');
     await rejects(()=>db.query('select public.archive_company($1,2)',[original.id]),'42501','Editor cannot archive');
     await rejects(()=>db.query("update public.admin_memberships set role='administrator' where user_id=$1",[editor]),'42501','No privilege self-assignment');
     await rejects(()=>db.query('select public.save_company($1,1,false)',[changed]),'40001','Stale edits are rejected');

@@ -7,7 +7,6 @@ import { DiscoveryLinks, BreadcrumbTrail, LocalGuide } from "../components/disco
 import { locationBySlug } from "../data/locations";
 import { getDirectory } from "../server/catalog";
 import { pageHead } from "../domain/seo";
-import { FeaturedPartner } from "../components/featured-partner";
 
 export const Route = createFileRoute("/locations_/$country")({
   beforeLoad: ({ params }) => {
@@ -28,6 +27,6 @@ function Page() {
   return <PublicLayout><BreadcrumbTrail items={[{ name: "Cities", path: "/locations" }, { name: location.name, path: `/locations/${location.slug}` }]}/>
     <Directory result={result} title={`Freight forwarders in ${location.name}, Slovenia.`} subtitle={location.description} referralSource={{ placement: "location", content: location.slug }} onChange={patch => void navigate({ to: "/companies", search: { ...result.search, ...patch } })}/>
     <LocalGuide title={location.heading} paragraphs={location.paragraphs} checklist={location.checklist} source={location.source}/>
-    <div className="wrap featured-partner-wrap"><FeaturedPartner source={{ placement: "location", content: location.slug }}/></div><DiscoveryLinks/>
+    <DiscoveryLinks/>
   </PublicLayout>;
 }

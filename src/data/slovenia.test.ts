@@ -15,9 +15,10 @@ describe("real Slovenian directory", () => {
       expect(c.sourceUrl).toBeTruthy();
     }
   });
-  it("features Mediašped first without bypassing filters or explicit alphabetical sort", () => {
-    expect(searchSloveniaCompanies({}).companies[0].slug).toBe("mediasped");
-    expect(searchSloveniaCompanies({ q: "Koper" }).companies[0].slug).toBe("mediasped");
+  it("shows Mediašped as a regular company without bypassing filters or alphabetical order", () => {
+    expect(searchSloveniaCompanies({}).companies[0].slug).toBe("2hm-logistics");
+    expect(companies.find(c=>c.slug==="mediasped")?.featured).toBe(false);
+    expect(searchSloveniaCompanies({ q: "Koper" }).companies[0].slug).toBe("2hm-logistics");
     expect(searchSloveniaCompanies({ q: "Cargomind" }).companies.map(c => c.slug)).toEqual(["cargomind"]);
     expect(searchSloveniaCompanies({ coverage: "HR" }).companies.map(c => c.slug)).toEqual(["starin-transport"]);
     expect(searchSloveniaCompanies({ sort: "name" }).companies[0].slug).toBe("2hm-logistics");

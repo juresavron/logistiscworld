@@ -3,7 +3,6 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { PublicLayout } from "../components/layout";
 import { Directory } from "../components/directory";
 import { BreadcrumbTrail, DiscoveryLinks, LocalGuide } from "../components/discovery";
-import { FeaturedPartner } from "../components/featured-partner";
 import { getDirectory } from "../server/catalog";
 import { pageHead } from "../domain/seo";
 export const Route = createFileRoute("/services_/customs/koper")({
@@ -20,6 +19,6 @@ function Page() {
       "Slovenia’s Financial Administration identifies supporting documents such as an invoice, origin evidence and authorisation, depending on the procedure. Give the broker your available documents early and ask which additional product information or controls apply to the actual goods.",
       "Compare the brokerage service separately from port handling, inland transport, storage and any duties or taxes. Ask who coordinates the next movement after release. The service labels in this directory describe published company information; the provider must confirm acceptance and arrangements for your shipment.",
     ]} checklist={["Importer or exporter details and a clear goods description", "Available invoice, packing information and transport references", "Origin, destination and the intended movement after Koper", "A written breakdown of the broker’s scope and excluded charges"]} source={{ label: "FURS: import of goods", url: "https://www.fu.gov.si/en/customs/areas_of_work/import_of_goods/" }}/>
-    <div className="wrap featured-partner-wrap"><FeaturedPartner source={{ placement: "location", content: "customs-koper" }}/></div><DiscoveryLinks/>
+    <DiscoveryLinks/>
   </PublicLayout>;
 }

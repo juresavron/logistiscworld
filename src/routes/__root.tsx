@@ -1,3 +1,4 @@
+import { PublicTraffic } from "../components/traffic";
 import { EditionContext } from "../i18n/context";
 import { emptySearch } from "../domain/search";
 import {
@@ -7,6 +8,7 @@ import {
   Scripts,
   Link,
 } from "@tanstack/react-router";
+import analyticsStylesheet from "../analytics.css?url";
 import favicon from "../assets/freight-slovenia.svg?url";
 import stylesheet from "../styles.css?url";
 import countryStylesheet from "../country-site.css?url";
@@ -32,7 +34,7 @@ export const Route = createRootRoute({
       { name: "robots", content: robotsDirective(loaderData?.indexingEnabled ?? false, matches.at(-1)?.pathname ?? "/", matches.at(-1)?.search ?? {}, matches.every(match => match.status === "success")) },
       { name: "theme-color", content: "#1b2a32" },
     ],
-    links: [{ rel: "icon", type: "image/svg+xml", href: favicon }, { rel: "stylesheet", href: stylesheet }, { rel: "stylesheet", href: countryStylesheet }, { rel: "stylesheet", href: adminStylesheet }, { rel: "stylesheet", href: blogStylesheet }, { rel: "stylesheet", href: featuredStylesheet }],
+    links: [{ rel: "stylesheet", href: analyticsStylesheet }, { rel: "icon", type: "image/svg+xml", href: favicon }, { rel: "stylesheet", href: stylesheet }, { rel: "stylesheet", href: countryStylesheet }, { rel: "stylesheet", href: adminStylesheet }, { rel: "stylesheet", href: blogStylesheet }, { rel: "stylesheet", href: featuredStylesheet }],
   }),
   component: Root,
   notFoundComponent: () => (
@@ -59,7 +61,7 @@ export const Route = createRootRoute({
   ),
 });
 function Root() {
-  const { partner, edition, messages } = Route.useLoaderData();
+  const { partner, edition, messages, indexingEnabled } = Route.useLoaderData();
   const siteOrigin = edition.origin;
   return (
     <EditionContext.Provider value={{ edition, messages }}><html lang={edition.locale}>
@@ -72,6 +74,7 @@ function Root() {
           Skip to content
         </a>
         <FeaturedPartnerContext.Provider value={partner}><Outlet /></FeaturedPartnerContext.Provider>
+        <PublicTraffic enabled={indexingEnabled} company={partner}/>
         <Scripts />
       </body>
     </html></EditionContext.Provider>

@@ -5,7 +5,6 @@ import { PublicLayout } from "../components/layout";
 import { Directory } from "../components/directory";
 import { services } from "../domain/company";
 import { getDirectory } from "../server/catalog";
-import { FeaturedPartner } from "../components/featured-partner";
 import { BreadcrumbTrail, DiscoveryLinks, LocalGuide } from "../components/discovery";
 export const Route = createFileRoute("/services_/$service")({
   loader: async ({ params }) => {
@@ -50,7 +49,7 @@ function Page() {
         "Koper’s container terminal publishes vessel, truck and rail information. Agree the onward movement with your provider at quotation stage, including any collection, storage, customs service and empty-container return that your shipment needs.",
         "Compare proposals on the same service scope. Ask for the currency, validity, destination charges and exclusions alongside the ocean freight. Confirm the available routing and dates directly; this directory does not publish live rates or booking availability.",
       ]} checklist={["Loading port and final delivery address", "Container or LCL cargo details and cargo-ready date", "Origin, ocean, destination and inland charges", "Free-time terms, handling requirements and the operational contact"]} source={{label:"Luka Koper: Container Terminal",url:"https://www.luka-kp.si/en/terminal/container-terminal/"}}/>}
-      <div className="wrap featured-partner-wrap"><FeaturedPartner source={{placement:"service",content:service.id}}/></div>
+
       <DiscoveryLinks/>
     </PublicLayout>
   );
