@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ArrowUpRight, X } from "lucide-react";
-import { analyticsBot, publicAnalyticsPath, referrerHost } from "../domain/analytics";
+import { analyticsBot, publicAnalyticsPath } from "../domain/analytics";
 import { useContext } from "react";
 import { EditionContext } from "../i18n/context";
 import { CompanyLogo } from "./company-logo";
 import type { Company } from "../domain/company";
+import { excludeThisBrowser, browserExcluded, sendAudience } from "../domain/audience-client";
 
 const popupCopy = {
   en: ["Recent activity", "Someone viewed Mediašped", "Just now", "In the last hour", "A few hours ago", "View company", "Close notification", "Directory operator’s company"],
@@ -26,27 +27,42 @@ function optedOut() { return navigator.doNotTrack === "1" || ("globalPrivacyCont
 export function PublicTraffic({enabled, company}:{enabled:boolean;company:Company|null}) {
   const {edition}=useContext(EditionContext);
   const path=useRouterState({select:s=>s.location.pathname});
+  const navigation=useRouterState({select:s=>s.location.href});
   const ready=useRouterState({select:s=>s.matches.every(m=>m.status==="success")});
   const lastPath=useRef("");
   const [recent,setRecent]=useState<string|null>(null),[minimized,setMinimized]=useState(false),[closed,setClosed]=useState(false);
   const eligible=enabled && ready && publicAnalyticsPath(path);
+  useEffect(()=>{ if (/^\/admin(?:\/|$)/.test(path)) excludeThisBrowser(true); },[path]);
   useEffect(()=>{
-    if (!eligible || analyticsBot(navigator.userAgent) || optedOut() || lastPath.current===path) return;
+    if (!eligible || analyticsBot(navigator.userAgent) || optedOut() || lastPath.current===navigation) return;
     const record=()=>{
-      if(document.visibilityState!=="visible" || lastPath.current===path)return;
-      lastPath.current=path;
+      if(document.visibilityState!=="visible" || lastPath.current===navigation)return;
+      lastPath.current=navigation;
       if(path==="/companies/mediasped")storageSet("freight:viewed-mediasped","1");
-      const now=Date.now(),last=Number(storageGet("freight:last-view")||0);
-      const newVisit=!last || now-last>30*60000;
-      storageSet("freight:last-view",String(now));
-      const device=/iPad|Tablet|Android(?!.*Mobile)/i.test(navigator.userAgent)?"tablet":/Mobile|iPhone|iPod/i.test(navigator.userAgent)?"mobile":"desktop";
-      void fetch("/_analytics",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path,device,newVisit,referrer:referrerHost(document.referrer,location.hostname)}),keepalive:true}).catch(()=>undefined);
+      sendAudience("page_view",path);
     };
     record();document.addEventListener("visibilitychange",record);
     return()=>document.removeEventListener("visibilitychange",record);
-  },[eligible,path]);
+  },[eligible,path,navigation]);
   useEffect(()=>{
-    if(!eligible || closed || !company || path==="/companies/mediasped" || analyticsBot(navigator.userAgent) || optedOut() || muted() || storageGet("freight:activity-shown") || storageGet("freight:viewed-mediasped"))return;
+    if(!eligible || analyticsBot(navigator.userAgent) || navigator.webdriver || optedOut() || browserExcluded())return;
+    let seconds=0,last=performance.now();
+    const flush=()=>{if(seconds>0){sendAudience("engagement",path,Math.min(60,seconds));seconds=0;}};
+    const timer=window.setInterval(()=>{
+      const now=performance.now(),elapsed=Math.min(2,(now-last)/1000);last=now;
+      if(document.visibilityState==="visible" && document.hasFocus())seconds+=elapsed;
+      if(seconds>=10){seconds=Math.floor(seconds);flush();}
+    },1000);
+    const hide=()=>{seconds=Math.floor(seconds);flush();last=performance.now();};
+    const click=(event:MouseEvent)=>{
+      const target=event.target instanceof Element?event.target.closest("a[href]"):null;
+      if(target instanceof HTMLAnchorElement && new URL(target.href).origin===location.origin && new URL(target.href).pathname==="/go/mediasped")sendAudience("quote_click",path);
+    };
+    document.addEventListener("click",click,true);document.addEventListener("visibilitychange",hide);window.addEventListener("pagehide",hide);
+    return()=>{window.clearInterval(timer);hide();document.removeEventListener("click",click,true);document.removeEventListener("visibilitychange",hide);window.removeEventListener("pagehide",hide);};
+  },[eligible,path,navigation]);
+  useEffect(()=>{
+    if(!eligible || closed || !company || path==="/companies/mediasped" || analyticsBot(navigator.userAgent) || navigator.webdriver || browserExcluded() || optedOut() || muted() || storageGet("freight:activity-shown") || storageGet("freight:viewed-mediasped"))return;
     const controller=new AbortController();
     const timer=window.setTimeout(()=>{
       if(document.visibilityState!=="visible")return;
