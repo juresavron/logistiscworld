@@ -1,4 +1,4 @@
-import { translate } from "../domain/i18n";
+import { settingsFromMatches } from "../i18n/editions";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { PublicLayout } from "../components/layout";
 import { Home } from "../components/home";
@@ -10,7 +10,7 @@ export const Route = createFileRoute("/")({
   search: { middlewares: [stripSearchParams(normalizeSloveniaSearch({}))] },
   loaderDeps: ({ search }) => search,
   loader: ({ deps }) => getDirectory({ data: deps }),
-  head: ({ match }) => pageHead(translate(match.context.edition.locale, homeTitle), translate(match.context.edition.locale, homeDescription), "/", match.context.edition),
+  head: ({ matches }) => pageHead(homeTitle, homeDescription, "/", settingsFromMatches(matches),),
   component: Page,
 });
 function Page() {

@@ -1,134 +1,89 @@
 import assert from 'node:assert/strict';
-import server from '../dist/server/server.js';
-
-// Exercise the compiled SSR handler, not the registry or translation helpers.
-// Run after npm run build:node. No database or external HTTP service is used.
-assert.ok(!process.env.CATALOG_SUPABASE_URL && !process.env.CATALOG_SUPABASE_PUBLISHABLE_KEY,
-  'Edition smoke checks require the static catalog; run without Supabase runtime settings.');
-
-const editions = [
-  { locale: 'en', host: 'freightforwarderslovenia.eu', nav: 'Find a company', heading: 'Freight forwarders in Slovenia.', homeTitle: 'Freight Forwarders in Slovenia', directoryTitle: 'Slovenia Logistics Company Directory' },
-  { locale: 'de', host: 'spedition-slowenien.eu', nav: 'Unternehmen finden', heading: 'Speditionen in Slowenien.', homeTitle: 'Speditionen in Slowenien', directoryTitle: 'Verzeichnis slowenischer Logistikunternehmen' },
-  { locale: 'it', host: 'spedizionieri-slovenia.eu', nav: "Trova un'azienda", heading: 'Spedizionieri in Slovenia.', homeTitle: 'Spedizionieri in Slovenia', directoryTitle: 'Directory delle aziende logistiche slovene' },
-  { locale: 'hu', host: 'szallitmanyozas-szlovenia.eu', nav: 'Cég keresése', heading: 'Szállítmányozók Szlovéniában.', homeTitle: 'Szállítmányozók Szlovéniában', directoryTitle: 'Szlovén logisztikai cégjegyzék' },
-  { locale: 'cs', host: 'spedice-slovinsko.eu', nav: 'Najít společnost', heading: 'Speditéři ve Slovinsku.', homeTitle: 'Speditéři ve Slovinsku', directoryTitle: 'Adresář slovinských logistických společností' },
-  { locale: 'sk', host: 'spedicia-slovinsko.eu', nav: 'Nájsť spoločnosť', heading: 'Špeditéri v Slovinsku.', homeTitle: 'Špeditéri v Slovinsku', directoryTitle: 'Adresár slovinských logistických spoločností' },
-  { locale: 'pl', host: 'spedycja-slowenia.eu', nav: 'Znajdź firmę', heading: 'Spedytorzy w Słowenii.', homeTitle: 'Spedytorzy w Słowenii', directoryTitle: 'Katalog firm logistycznych w Słowenii' },
-];
-const english = { ...editions[0], host: 'logisticsworld.eu' };
-const foreignFixtures = ['Adriatic Connect', 'Karst Customs', 'Alpine Cargo', 'Portline Logistics', 'Sava Distribution', 'Danube Freight', 'Rijeka Link', 'Vienna Freight Studio', 'Friuli Transport', 'Pannon Storage'];
-const mediaSpedSummary = 'Freight forwarding from Koper, with sea, road, air and intermodal transport, customs clearance and warehousing.';
+import fs from 'node:fs';
+import { build } from 'esbuild';
+import { catalogData } from './catalog-data.mjs';
+const { default: server } = await import(process.argv.includes('--worker') ? '../dist/server/index.js' : '../dist/server/server.js');
+const compiled = await build({stdin:{contents:'export * from "./src/i18n/editions"; export * from "./src/domain/search";',resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',write:false});
+const { editions, searchCompanies, normalizeSloveniaSearch } = await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'));
+const companies = await catalogData();
 const originalFetch = globalThis.fetch;
-let requests = 0;
-globalThis.fetch = async () => { throw Error('External fetch is forbidden in edition smoke checks.'); };
-
-const decodeHtml = value => value.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (_, entity) => {
-  if (entity[0] === '#') return String.fromCodePoint(entity[1].toLowerCase() === 'x' ? parseInt(entity.slice(2), 16) : Number(entity.slice(1)));
-  return { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }[entity.toLowerCase()];
-});
-const textContent = value => decodeHtml(value.replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
-const attributes = tag => Object.fromEntries([...tag.matchAll(/([\w-]+)\s*=\s*"([^"]*)"/g)].map(([, name, value]) => [name.toLowerCase(), decodeHtml(value)]));
-const tags = (html, name) => [...html.matchAll(new RegExp(`<${name}\\b[^>]*>`, 'g'))].map(match => attributes(match[0]));
-
-async function fetchLocal(url) {
-  requests++;
-  return server.fetch(new Request(url));
-}
-
-async function render(url) {
-  const response = await fetchLocal(url);
-  assert.equal(response.status, 200, `${url}: SSR status`);
-  return response.text();
-}
-
-function companySlugs(html) {
-  return [...html.matchAll(/<article\b[^>]*class="company-card [^"]*"[^>]*>([\s\S]*?)<\/article>/g)]
-    .map(([, article]) => {
-      const match = article.match(/href="\/companies\/([a-z0-9-]+)"/);
-      assert.ok(match, 'Every company card links to its profile');
-      return match[1];
-    });
-}
-
-function checkPage(html, edition, path, catalogSlugs, canonicalHost = edition.host) {
-  const label = `${edition.locale} ${canonicalHost}${path}`;
-  assert.ok(!html.includes('LogisticsWorld') && !html.includes('LOGISTICSWORLD'), `${label}: previous public brand is absent`);
-  const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
-    .map(([, json]) => JSON.parse(json)).flatMap(schema => schema['@graph'] ?? [schema]);
-  assert.ok(schemas.some(schema => schema['@type'] === 'Organization' && schema.name === 'Logistics Slovenia'), `${label}: organization schema uses the current brand`);
-  assert.ok(schemas.some(schema => schema['@type'] === 'WebSite' && schema.name === 'Logistics Slovenia'), `${label}: website schema uses the current brand`);
-  assert.equal(tags(html, 'html')[0]?.lang, edition.locale, `${label}: document language`);
-  const titles = [...html.matchAll(/<title>([\s\S]*?)<\/title>/g)];
-  assert.equal(titles.length, 1, `${label}: one resolved page title`);
-  assert.equal(textContent(titles[0][1]), `${path === '/' ? edition.homeTitle : edition.directoryTitle} | Logistics Slovenia`, `${label}: localized title`);
-  const heading = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/);
-  assert.ok(heading, `${label}: rendered primary heading`);
-  assert.equal(textContent(heading[1]), edition.heading, `${label}: localized visible heading`);
-  const nav = html.match(/<nav\b[^>]*id="main-navigation"[^>]*>([\s\S]*?)<\/nav>/);
-  assert.ok(nav && textContent(nav[1]).includes(edition.nav), `${label}: localized public navigation`);
-  const canonical = tags(html, 'link').filter(link => link.rel === 'canonical');
-  assert.deepEqual(canonical.map(link => link.href), [`https://${canonicalHost}${path}`], `${label}: one canonical on its approved apex`);
-  const robots = tags(html, 'meta').filter(meta => meta.name === 'robots');
-  assert.deepEqual(robots.map(meta => meta.content), ['noindex, follow'], `${label}: pending and unconfigured previews stay noindex`);
-  for (const link of tags(html, 'link').filter(link => Object.hasOwn(link, 'hreflang'))) {
-    const alternateHost = new URL(link.href).hostname;
-    assert.ok(!editions.some(pending => [pending.host, `www.${pending.host}`].includes(alternateHost)), `${label}: unpublished edition excluded from hreflang`);
+process.env.CATALOG_SUPABASE_URL='https://catalog.supabase.co';
+process.env.CATALOG_SUPABASE_PUBLISHABLE_KEY='sb_publishable_test';
+process.env.PUBLIC_INDEXING_ENABLED='true';
+globalThis.fetch = async (input, init) => {
+  const url = new URL(typeof input === 'string' ? input : input.url);
+  assert.equal(url.origin,'https://catalog.supabase.co');
+  if (url.pathname === '/rest/v1/rpc/search_companies') return Response.json(searchCompanies(companies,normalizeSloveniaSearch(JSON.parse(init.body).p_search),12));
+  if (url.pathname === '/rest/v1/company_publications') {
+    const slug=url.searchParams.get('slug');
+    return Response.json(slug ? companies.filter(company=>company.slug===slug.slice(3)).map(payload=>({payload})) : companies.map(company=>({slug:company.slug,published_at:'2026-11-22T12:00:00Z',services:company.services,offices:company.offices})));
   }
-  assert.ok(html.includes('Mediašped d.o.o.'), `${label}: real Slovenian catalog is rendered`);
-  assert.deepEqual(companySlugs(html), catalogSlugs, `${label}: language does not change the listed Slovenian companies or their order`);
-  for (const fixture of foreignFixtures) assert.ok(!html.includes(fixture), `${label}: excludes foreign fixture ${fixture}`);
-  const summaries = [...html.matchAll(/<p\b([^>]*class="record-summary"[^>]*)>([\s\S]*?)<\/p>/g)];
-  assert.equal(summaries.length, catalogSlugs.length, `${label}: every card retains its source summary`);
-  assert.ok(summaries.some(([, , summary]) => textContent(summary) === mediaSpedSummary), `${label}: source content is not falsely translated`);
-  if (edition.locale !== 'en') {
-    for (const [, attrs] of summaries) assert.equal(attributes(attrs).lang, 'en', `${label}: English source summary declares its language`);
-  }
-}
-
+  throw Error('Unexpected database request: '+url);
+};
+fs.mkdirSync('.output/edition-audit',{recursive:true});
+const results=[];
 try {
-  const baseline = await render('https://logisticsworld.eu/companies');
-  const catalogSlugs = companySlugs(baseline);
-  assert.equal(catalogSlugs.length, 12, 'The selected catalog page has 12 real company cards');
-  assert.equal(catalogSlugs[0], 'mediasped', 'Featured company keeps the first default placement');
-  checkPage(baseline, english, '/companies', catalogSlugs);
-
   for (const edition of editions) {
-    for (const path of ['/', '/companies']) {
-      checkPage(await render(`https://${edition.host}${path}`), edition, path, catalogSlugs);
+    if (edition.locale !== 'en') {
+      const messages=JSON.parse(fs.readFileSync(`src/i18n/messages/${edition.locale}.json`,'utf8'));
+      const corpus=JSON.parse(fs.readFileSync('src/i18n/corpus.json','utf8'));
+      for(const key of corpus) assert.ok(Object.hasOwn(messages,key) && typeof messages[key]==='string' && messages[key].trim(),`${edition.locale}: missing translation for ${key}`);
     }
-    checkPage(await render(`https://www.${edition.host}/companies`), edition, '/companies', catalogSlugs);
-    const sitemap = await fetchLocal(`https://${edition.host}/sitemap.xml`);
-    assert.equal(sitemap.status, 404, `${edition.host}: pending sitemap is unavailable`);
-    assert.ok(!(await sitemap.text()).includes('<urlset'), `${edition.host}: no unpublished sitemap URLs`);
-    const robots = await fetchLocal(`https://${edition.host}/robots.txt`);
-    assert.equal(robots.status, 200);
-    const rules = await robots.text();
-    assert.match(rules, /User-agent: \*\s+Disallow: \/\s*$/m, `${edition.host}: pending domain disallows crawling`);
-    assert.ok(!rules.includes('Sitemap:'), `${edition.host}: robots does not advertise a pending sitemap`);
-    const handoff = await fetchLocal(`https://${edition.host}/go/mediasped?placement=service&content=sea&url=https://attacker.test/`);
-    assert.equal(handoff.status, 302, `${edition.host}: quotation remains a redirect`);
-    const destination = new URL(handoff.headers.get('location'));
-    assert.equal(destination.origin + destination.pathname, 'https://mediasped.com/en/request-quote/', `${edition.host}: quote destination stays fixed`);
-    assert.equal(destination.searchParams.get('utm_source'), 'logisticsworld.eu', `${edition.host}: existing downstream source compatibility is preserved`);
-    assert.equal(destination.searchParams.get('utm_content'), 'service:sea');
-    assert.ok(!destination.searchParams.has('url'), `${edition.host}: arbitrary arguments are not forwarded`);
-    console.log(`PASS ${edition.locale}: SSR language, localized copy, shared catalog, apex canonical, release gates and referral compatibility`);
+    const map=await server.fetch(new Request(edition.origin+'/sitemap.xml'));
+    assert.equal(map.status,200);
+    const xml=await map.text();
+    const urls=[...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(match=>match[1]);
+    assert.equal(urls.length,45);
+    assert.equal((xml.match(/<image:image>/g)||[]).length,4);
+    assert.ok(!xml.includes('<xhtml:link'), 'Sitemap retains native XML tree rendering');
+    assert.equal((xml.match(/<changefreq>/g)||[]).length,urls.length);
+    assert.equal((xml.match(/<priority>/g)||[]).length,urls.length);
+    for (const [index,url] of urls.entries()) {
+      assert.equal(new URL(url).origin,edition.origin);
+      const response=await server.fetch(new Request(url));
+      assert.equal(response.status,200,url);
+      const html=await response.text();
+      assert.ok(html.includes(`<html lang="${edition.locale}">`),url+': language');
+      assert.ok(html.includes(`rel="canonical" href="${url}"`),url+': canonical');
+      for (const other of editions) assert.ok(html.includes(`rel="alternate" hrefLang="${other.locale}" href="${other.origin}${new URL(url).pathname}"`),url+': reciprocal language link');
+      assert.ok(html.includes('content="index, follow"'),url+': indexability');
+      assert.equal((html.match(/<title>/g)||[]).length,1,url+': one title');
+      assert.ok(html.includes('<main id="main-content">'),url+': public page rendered without the root error boundary');
+      assert.equal(response.headers.get('Content-Language'),edition.locale);
+      const visible=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,'');
+      assert.ok(!/LogisticsWorld/i.test(visible),url+': retired brand is absent from rendered public content');
+      const schemas=[...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(([,json])=>JSON.parse(json)).flatMap(schema=>schema['@graph']??[schema]);
+      assert.ok(schemas.some(schema=>schema['@type']==='Organization' && schema.name==='Logistics Slovenia'),url+': proper organization brand');
+      assert.ok(schemas.some(schema=>schema['@type']==='WebSite' && schema.name==='Logistics Slovenia'),url+': proper website brand');
+      assert.ok(/LOGISTICS\s*SLOVENIA/i.test(visible.replace(/<[^>]+>/g,'')),url+': proper public wordmark');
+      if (edition.locale !== 'en' && new URL(url).pathname !== '/companies/mediasped') assert.ok(!html.includes('<title>Freight Forwarders in Slovenia | Logistics Slovenia</title>'),url+': translated title');
+      if (new URL(url).pathname.startsWith('/blog/')) {
+        const schema=[...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(match=>JSON.parse(match[1])).find(value=>value['@type']==='BlogPosting');
+        assert.equal(schema.inLanguage,edition.locale);
+        assert.equal(schema.author.name,'Logistics Slovenia');
+        assert.equal(schema.publisher.name,'Logistics Slovenia');
+        assert.equal(schema.mainEntityOfPage,url);
+        assert.equal(new URL(schema.image).origin,edition.origin);
+        assert.ok(html.includes('<img src="/assets/blog-')||html.includes('<img src="/assets/koper-'),url+': photograph');
+      }
+      fs.writeFileSync(`.output/edition-audit/${edition.locale}-${index}.html`,html);
+      results.push({locale:edition.locale,url,status:response.status});
+    }
+    console.log(`PASS ${edition.locale}: 45 indexable pages, four illustrated blogs, canonical URLs and hreflang`);
   }
-
-  const unknownHosts = ['unknown.example', 'spedition-slowenien.eu.attacker.test', 'attacker-spedition-slowenien.eu', 'sub.spedition-slowenien.eu', 'logisticsworld.worldfans.workers.dev'];
-  for (const host of unknownHosts) {
-    checkPage(await render(`https://${host}/`), english, '/', catalogSlugs, 'logisticsworld.eu');
-    console.log(`PASS unapproved host ${host}: English fallback, approved canonical and noindex`);
+  // Parallel SSR requests must never inherit another edition's language.
+  const parallel=await Promise.all(editions.map(async edition=>({edition,html:await(await server.fetch(new Request(edition.origin+'/'))).text()})));
+  for(const {edition,html} of parallel) assert.ok(html.includes(`<html lang="${edition.locale}">`));
+  for (const path of ['/', '/sitemap.xml', '/blog/shipping-through-koper?source=old']) {
+    const old=await server.fetch(new Request('https://logisticsworld.eu'+path));
+    assert.equal(old.status,301);assert.equal(old.headers.get('location'),editions[0].origin+path);
   }
-
-  // Multiple rounds interleave different locales and paths to expose mutable
-  // module-level locale state or a shared router context leaking between requests.
-  const mixedRequests = Array.from({ length: 3 }, (_, round) => editions.map((edition, index) => ({ edition, path: (round + index) % 2 ? '/companies' : '/' }))).flat();
-  await Promise.all(mixedRequests.map(async ({ edition, path }) => {
-    checkPage(await render(`https://${edition.host}${path}`), edition, path, catalogSlugs);
-  }));
-  console.log(`PASS ${mixedRequests.length} concurrent mixed-domain requests: locale and canonical isolation`);
-  console.log(`${requests} compiled-handler requests passed for seven pending language editions; no external network was used.`);
-} finally {
-  globalThis.fetch = originalFetch;
-}
+  for(const edition of editions) {
+    const alias=await server.fetch(new Request(edition.origin.replace('https://','https://www.')+'/blog'));
+    assert.equal(alias.status,301);assert.equal(alias.headers.get('location'),edition.origin+'/blog');
+  }
+  const preview=await server.fetch(new Request('https://unapproved.example/'));
+  assert.ok((await preview.text()).includes('noindex, follow'));
+  fs.writeFileSync('.output/edition-audit/results.json',JSON.stringify(results,null,2));
+  console.log(`PASS ${results.length} public pages; concurrent language isolation, aliases and preview exclusions`);
+} finally {globalThis.fetch=originalFetch;delete process.env.CATALOG_SUPABASE_URL;delete process.env.CATALOG_SUPABASE_PUBLISHABLE_KEY;delete process.env.PUBLIC_INDEXING_ENABLED;}

@@ -1,61 +1,83 @@
 # Logistics Slovenia administration
 
-The administration layout follows the owner's OnlyWorld reference repository,
-`juresavron/onlyworld`, inspected at commit
+This change adapts the owner's OnlyWorld reference to administration of one
+shared Slovenian logistics catalog. The reference repository,
+`juresavron/onlyworld`, was inspected at commit
 `9cb145f4b944a223c928c3acc9d285f2251a1678` on 29 November 2026. Its grouped
-sidebar, collapsible desktop navigation, breadcrumb top bar, visible site context,
-and action-oriented overview are adapted to the shared Slovenian logistics
-catalog. The operator interface remains English on every language domain.
+sidebar, collapsible navigation, breadcrumb bar, visible site context and
+action-oriented overview inform the local design.
 
-## Available workflows
+The **Logistics Slovenia** display brand and new overview/edition screens are
+local changes reconciled with the deployed seven-language source baseline
+`b5eaec844c54c0c4505965f77c878b17e374dc1c`. They have not been published
+by this local work. The operator interface remains English; public editions
+retain their translated content.
+
+## Available source workflows
 
 | Route | Purpose |
 | --- | --- |
-| `/admin/overview` | Actual pending submissions, unpublished drafts, published/archived profile counts, recent draft work, and workflow links |
+| `/admin/overview` | Pending submissions, draft and publication counts, archived profiles, recent work and workflow links |
 | `/admin` | Shared company catalog, search and draft/published/archive filters |
-| `/admin/companies/new` | New private company draft |
-| `/admin/companies/{id}` | Edit company facts, offices, services, contacts and source notes; administrator publication and archival |
-| `/admin/submissions` | Private company-request inbox and review notes; review alone never publishes a listing |
-| `/admin/editions` | Registered language-domain configuration, interface dictionary inventory, and outstanding translation/release checks |
+| `/admin/companies/new` | Create a private company draft |
+| `/admin/companies/{id}` | Edit facts, offices, services, contacts and sources; authorized publication and archival |
+| `/admin/submissions` | Private request inbox and review notes; review does not publish a listing |
+| `/admin/editions` | Seven canonical language domains and translation/configuration inventory |
 
-Existing active membership checks, HttpOnly sessions, same-origin mutations,
-version checks, publication roles and private no-store responses remain in place.
-Anonymous or unassigned users cannot read the overview queues. Revoked sessions
-lose access on their next request. The new routes reuse the existing authorized
-server functions; no client-side flag grants access.
+Overview numbers come from authorized catalog and submission queries, not
+invented traffic or marketing metrics. OnlyWorld workflows for creator
+promotion orders, billing and unrelated businesses are outside this panel.
 
-The edition selector is a per-browser-session context preference. It names the
-selected language/domain and its release state; it does not create separate
-company inventories or restrict company edits to one language. The visible
-scope notice explains that company edits affect the shared catalog. Domain
-assignments and interface translations are currently managed through source
-review and deployment, not through a pretend save form.
+Existing active-membership checks, HttpOnly sessions, same-origin mutations,
+version checks, publication roles and private no-store responses remain the
+authorization boundary. Anonymous and unassigned users cannot read private
+queues; revoked members lose access on subsequent authorized requests. New
+screens reuse the existing server functions rather than a client-side
+permission flag.
 
-The edition inventory describes application configuration, not live DNS, TLS,
-availability, traffic, or Cloudflare activation. Dictionary key counts are not
-translation completion percentages. The seven new editions remain nonindexable.
-Company descriptions, source notes, articles and long guides still need their
-remaining language translations and editorial review.
+## Edition context and translations
 
-OnlyWorld features for creator promotion orders, billing and other unrelated
-business workflows are not part of this logistics panel. Analytics are not
-fabricated: the current supported quotation metrics remain aggregate handoffs,
-with reporting documented in [the referral funnel](mediasped-referrals.md).
+The authoritative registry is `src/i18n/editions.ts`. It describes seven active
+language editions of the same Slovenian catalog. There is no separate eighth
+English catalog: public legacy `logisticsworld.eu` pages redirect to
+`freightforwarderslovenia.eu`. Administration and server functions retain
+their original origins and session behavior.
 
-## Activation and validation
+The edition selector is a per-browser-session context preference. It identifies
+the selected language/domain without duplicating company inventories or limiting
+a company edit to one language. Draft changes become public only through the
+existing publication workflow.
 
-The owner must provision the first administrator in the independent Logisticsworld
-Supabase project and configure its runtime settings before hosted administration
-can be used. Follow [persistent catalog activation](persistent-catalog.md). Do not
-reuse OnlyWorld's database or credentials, expose privileged keys, or introduce a
-local authentication bypass.
+Domain assignments and translations are source-managed. The inventory does not
+offer a save form that pretends to change Cloudflare, and it does not perform a
+live DNS, certificate, availability or traffic check. Dictionary counts describe
+coverage, not native-review quality or current domain health.
 
-Local automated validation uses a disposable PGlite database and emulated Supabase
-HTTP boundary. It covers anonymous access, authenticated counts and queues,
-publication behavior and membership revocation. This is development evidence,
-not proof that production administrator activation has been completed.
+The deployed baseline already has a 745-key corpus and six corresponding
+non-English dictionaries covering public interface and prose, illustrated
+guides, canonical metadata, hreflang and per-language sitemaps. Earlier PR #12
+statements that all new editions were pending/noindex or that their public
+company descriptions and articles remained English are obsolete. Changes to
+source copy still require updated translations and review.
+
+## Activation, validation and publication
+
+The first administrator Auth account and active membership in the independent
+Logisticsworld Supabase project remain separate operational prerequisites unless
+a later hosted receipt confirms completion. Follow
+[persistent catalog activation](persistent-catalog.md). Do not reuse OnlyWorld
+credentials, expose privileged keys or introduce an authentication bypass.
+
+Local validation uses disposable PGlite and an emulated Supabase HTTP boundary.
+It can exercise anonymous denial, authenticated queues and counts, publication
+and revocation. Passing those checks is not proof of hosted account activation.
 
 Run `npm run smoke:database`, followed by `node scripts/smoke.mjs` and
-`node scripts/smoke-editions.mjs` to reuse its Node build. Build commands share
-`dist` and must run sequentially. The actual Workers deployment remains a
-separate authenticated operation.
+`node scripts/smoke-editions.mjs` to reuse its Node bundle. Build commands share
+`dist` and must run sequentially. Check the actual Workers artifact separately.
+
+The native Cloudflare CLI in the current environment is unauthenticated.
+Provide authorized account access through secure environment settings while
+independent validation continues. Record the new deployed version and verify
+hosted admin behavior before claiming that these new screens or the display
+brand are live. See [deployment](cloudflare-deployment.md).

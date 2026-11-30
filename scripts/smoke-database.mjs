@@ -8,7 +8,9 @@ import { catalogData } from './catalog-data.mjs';
 const db = new PGlite();
 const originalFetch = globalThis.fetch;
 const admin = '11111111-1111-4111-8111-111111111111';
-const origin = 'https://logisticsworld.eu';
+const editor = '22222222-2222-4222-8222-222222222222';
+const outsider = '33333333-3333-4333-8333-333333333333';
+const origin = 'https://freightforwarderslovenia.eu';
 let cookie = '', setCookie = '', networkCalls = 0, claims = admin, failSitemap = false;
 const catalog = await catalogData();
 const company = catalog.find(company=>company.id==='si-mediasped');
@@ -46,8 +48,8 @@ try {
     alter default privileges in schema public grant execute on functions to anon,authenticated;`);
   for (const file of fs.readdirSync('supabase/migrations').sort()) await db.exec(fs.readFileSync('supabase/migrations/'+file,'utf8'));
   await db.exec(fs.readFileSync('supabase/seed.sql','utf8'));
-  await db.query('insert into auth.users(id) values($1)',[admin]);
-  await db.query("insert into public.admin_memberships values($1,'administrator',true)",[admin]);
+  await db.query('insert into auth.users(id) values($1),($2),($3)',[admin,editor,outsider]);
+  await db.query("insert into public.admin_memberships values($1,'administrator',true),($2,'editor',true)",[admin,editor]);
   process.env.CATALOG_SUPABASE_URL='https://catalog.supabase.co'; process.env.CATALOG_SUPABASE_PUBLISHABLE_KEY='sb_publishable_test';
   process.env.PUBLIC_INDEXING_ENABLED='true';
   globalThis.fetch=async (input,init={}) => {
@@ -98,8 +100,10 @@ try {
   assert.ok(seoPage.html.includes('content="index, follow"'),'Production homepage permits indexing');
   assert.ok(!seoPage.html.includes('href="/?q='),'Empty default query parameters are stripped');
   assert.ok(!seoPage.html.includes('href="/?office='),'The logo and home links omit the market default');
-  for(const path of ['/companies?q=Koper','/companies?city=Koper','/companies?page=2','/admin','/admin/submissions','/submit-company']) {
-    const loaded=await page(path);assert.ok(loaded.html.includes('content="noindex, follow"'),path+' stays out of indexing');
+  for(const path of ['/companies?q=Koper','/companies?city=Koper','/companies?page=2','/admin','/admin/overview','/admin/editions','/admin/submissions','/submit-company']) {
+    const loaded=await page(path);
+    const robots=['/admin/overview','/admin/editions'].includes(path)?'noindex, nofollow':'noindex, follow';
+    assert.ok(loaded.html.includes(`content="${robots}"`),path+' retains its route-specific indexing restriction');
   }
   const sitemap=await page('/sitemap.xml');
   assert.equal(sitemap.response.status,200);assert.ok(sitemap.response.headers.get('content-type').startsWith('application/xml'));
@@ -110,16 +114,7 @@ try {
   for(const url of sitemapUrls) { const loaded=await page(new URL(url).pathname);assert.equal(loaded.response.status,200,url);assert.ok(loaded.html.includes('content="index, follow"'),url+' is indexable'); }
   const preview=await server.fetch(new Request('https://preview.example/sitemap.xml'));assert.equal(preview.status,404);
   const previewHome=await server.fetch(new Request('https://preview.example/'));assert.ok((await previewHome.text()).includes('content="noindex, follow"'));
-  // A configured database and global indexing flag must not release draft editions.
-  const germanHome=await server.fetch(new Request('https://spedition-slowenien.eu/'));
-  const germanHtml=await germanHome.text();
-  assert.equal(germanHome.status,200);
-  assert.ok(germanHtml.includes('<html lang="de"'));
-  assert.ok(germanHtml.includes('content="noindex, follow"'));
-  assert.ok(germanHtml.includes('rel="canonical" href="https://spedition-slowenien.eu/"'));
-  const pendingSitemap=await server.fetch(new Request('https://spedition-slowenien.eu/sitemap.xml'));
-  assert.equal(pendingSitemap.status,404);
-  const robots=await page('/robots.txt');assert.ok(robots.html.includes('Sitemap: https://logisticsworld.eu/sitemap.xml'));
+  const robots=await page('/robots.txt');assert.ok(robots.html.includes('Sitemap: https://freightforwarderslovenia.eu/sitemap.xml'));
   const sitemapHead=await server.fetch(new Request(origin+'/sitemap.xml',{method:'HEAD'}));assert.equal(sitemapHead.status,200);assert.equal((await sitemapHead.text()).length,0);
   failSitemap=true;const unavailableMap=await page('/sitemap.xml');assert.equal(unavailableMap.response.status,503);assert.equal(unavailableMap.response.headers.get('cache-control'),'no-store');assert.ok(!unavailableMap.html.includes('<loc>'));failSitemap=false;
   let submissionPage=await page('/submit-company');
@@ -142,7 +137,7 @@ try {
     assert.equal(anonymous.response.status,200);
     assert.equal(anonymous.response.headers.get('cache-control'),'private, no-store');
     assert.ok(anonymous.html.includes('Sign in'));
-    assert.ok(!anonymous.html.includes('Pending submissions</h2>') && !anonymous.html.includes('Configured language domains and interface draft inventory'));
+    assert.ok(!anonymous.html.includes('Pending submissions</h2>') && !anonymous.html.includes('Configured language domains and public-content message inventory'));
   }
   await assert.rejects(()=>call('getAdminCatalog',undefined,'GET'));
   await call('signIn',{email:'admin@example.test',password:'test-password'});
@@ -160,10 +155,39 @@ try {
   assert.equal(loaded.response.status,200);
   assert.equal(loaded.response.headers.get('cache-control'),'private, no-store');
   assert.ok(loaded.html.includes('<h1>Language editions</h1>'));
-  assert.ok(loaded.html.includes('spedition-slowenien.eu'));
-  assert.ok(loaded.html.includes('Noindex until release approval'));
-  assert.ok(loaded.html.includes('not a translation completion percentage'));
+  for(const hostname of ['freightforwarderslovenia.eu','spedition-slowenien.eu','spedizionieri-slovenia.eu','szallitmanyozas-szlovenia.eu','spedice-slovinsko.eu','spedicia-slovinsko.eu','spedycja-slowenia.eu']) assert.ok(loaded.html.includes(hostname),'Edition inventory includes '+hostname);
+  const editionTableBody=loaded.html.match(/<tbody>([\s\S]*?)<\/tbody>/)?.[1];
+  assert.ok(editionTableBody,'Edition inventory renders its data table');
+  assert.equal((editionTableBody.match(/<tr\b/g)||[]).length,7,'Edition inventory reflects seven active language domains');
+  assert.ok(!loaded.html.includes('Noindex until release approval') && !loaded.html.includes('Translation and release pending'),'Edition inventory does not restore obsolete draft release gates');
+  assert.ok(loaded.html.includes('not translation completion percentages'),'Translation inventory does not make a completion claim');
+  assert.ok(loaded.html.includes('Logistics Slovenia'),'Private administration retains the proper brand');
   loaded=await page('/admin/submissions'); assert.ok(loaded.html.includes(submission.email)); assert.equal(loaded.response.headers.get('cache-control'),'private, no-store');
+  // Route visibility follows active membership; publication permissions still
+  // distinguish editors from administrators at the server function boundary.
+  claims=editor;
+  loaded=await page('/admin/overview');
+  assert.equal(loaded.response.status,200);
+  assert.equal(loaded.response.headers.get('cache-control'),'private, no-store');
+  assert.ok(loaded.html.includes('<h2>Pending submissions</h2><strong>1</strong>'));
+  assert.ok(loaded.html.includes('An administrator must publish or archive company listings.'));
+  loaded=await page('/admin/editions');
+  assert.equal(loaded.response.status,200);
+  assert.equal(loaded.response.headers.get('cache-control'),'private, no-store');
+  assert.ok(loaded.html.includes('<h1>Language editions</h1>'));
+  await assert.rejects(()=>call('saveCompany',{draft:company,expectedVersion:1,publish:true}),'Editors cannot publish through direct server functions');
+  await assert.rejects(()=>call('archiveCompany',{id:company.id,expectedVersion:1}),'Editors cannot archive through direct server functions');
+  claims=outsider;
+  for(const path of ['/admin/overview','/admin/editions']) {
+    loaded=await page(path);
+    assert.equal(loaded.response.status,200);
+    assert.equal(loaded.response.headers.get('cache-control'),'private, no-store');
+    assert.ok(loaded.html.includes('Sign in'));
+    assert.ok(!loaded.html.includes('Pending submissions</h2>') && !loaded.html.includes('Configured language domains and public-content message inventory'),'An Auth account without membership cannot read administrative views');
+  }
+  await assert.rejects(()=>call('getAdminCatalog',undefined,'GET'));
+  await assert.rejects(()=>call('getSubmissionInbox',{status:'all',page:1},'GET'));
+  claims=admin;
   await call('reviewSubmission',{id:submission.requestId,expectedVersion:1,status:'reviewed',note:'Evidence checked privately.'});
   await assert.rejects(()=>call('reviewSubmission',{id:submission.requestId,expectedVersion:1,status:'rejected',note:'Stale review'}));
   assert.equal((await call('getSubmissionInbox',{status:'pending',page:1},'GET')).total,0);
@@ -172,25 +196,33 @@ try {
   await call('saveCompany',{draft:privateDraft,expectedVersion:1,publish:false});
   loaded=await page('/admin/overview');
   assert.ok(loaded.html.includes('<h2>Drafts to review</h2><strong>1</strong>'),'Overview updates after a real draft save');
+  assert.ok(loaded.html.includes('<h2>Pending submissions</h2><strong>0</strong>'),'Overview reflects the completed submission review');
   loaded=await page('/companies/mediasped'); assert.ok(!loaded.html.includes(privateDraft.summary),'Draft is not server rendered publicly');
   await call('saveCompany',{draft:privateDraft,expectedVersion:2,publish:true});
   loaded=await page('/companies/mediasped'); assert.ok(loaded.html.includes(privateDraft.summary),'Published revision is server rendered');
   await assert.rejects(()=>call('saveCompany',{draft:privateDraft,expectedVersion:1,publish:false}));
   await assert.rejects(()=>call('saveCompany',{draft:privateDraft,expectedVersion:3,publish:false},'POST','https://other.test'));
   await call('archiveCompany',{id:company.id,expectedVersion:3});
-  const archivedSitemap=await page('/sitemap.xml');assert.ok(!archivedSitemap.html.includes('<loc>https://logisticsworld.eu/companies/mediasped</loc>'),'Archival removes profiles from the live sitemap');
+  loaded=await page('/admin/overview');
+  assert.ok(loaded.html.includes('<h2>Published listings</h2><strong>24</strong>'),'Overview reflects archival in the actual publication count');
+  assert.ok(loaded.html.includes('<h2>Archived profiles</h2><strong>1</strong>'),'Overview reflects the archived catalog record');
+  const archivedSitemap=await page('/sitemap.xml');assert.ok(!archivedSitemap.html.includes('<loc>https://freightforwarderslovenia.eu/companies/mediasped</loc>'),'Archival removes profiles from the live sitemap');
   loaded=await page('/companies/mediasped'); assert.equal(loaded.response.status,404);
   loaded=await page('/blog/shipping-through-koper'); assert.ok(!loaded.html.includes('Featured logistics partner: Mediašped'),'Archived partner is absent from blog promotions');
   loaded=await page('/'); assert.ok(!loaded.html.includes('href="/companies/mediasped"'),'Archived company is absent from homepage');
   loaded=await page('/companies/abc-logistika'); assert.ok(!loaded.html.includes('href="/companies/mediasped"'),'Archived company is absent from related listings');
   await db.query('update public.admin_memberships set active=false where user_id=$1',[admin]);
   loaded=await page('/admin'); assert.ok(!loaded.html.includes('Company catalog</h1>'),'Revoked membership cannot read the private catalog');
-  loaded=await page('/admin/overview');assert.ok(loaded.html.includes('Sign in') && !loaded.html.includes('Pending submissions</h2>'),'Revocation also protects the overview');
-  loaded=await page('/admin/editions');assert.ok(loaded.html.includes('Sign in') && !loaded.html.includes('Configured language domains and interface draft inventory'),'Revocation also protects edition administration');
+  for(const path of ['/admin/overview','/admin/editions']) {
+    loaded=await page(path);
+    assert.equal(loaded.response.status,200);
+    assert.equal(loaded.response.headers.get('cache-control'),'private, no-store');
+    assert.ok(loaded.html.includes('Sign in') && !loaded.html.includes('Pending submissions</h2>') && !loaded.html.includes('Configured language domains and public-content message inventory'),'Revocation protects '+path);
+  }
   await assert.rejects(()=>call('getAdminCatalog',undefined,'GET'));
   await assert.rejects(()=>call('getSubmissionInbox',{status:'all',page:1},'GET'));
   await call('signOut'); assert.ok(/Max-Age=0/i.test(setCookie));
-  console.log(`PASS: built-server login, private drafts, publication, conflicts, CSRF, archival across public routes, revocation and logout (${networkCalls} emulated service requests).`);
+  console.log(`PASS: built-server login, private overview/edition inventory, editor and nonmember boundaries, drafts, publication, conflicts, CSRF, archival, revocation and logout (${networkCalls} emulated service requests).`);
 } finally {
   globalThis.fetch=originalFetch; delete process.env.CATALOG_SUPABASE_URL; delete process.env.CATALOG_SUPABASE_PUBLISHABLE_KEY; delete process.env.PUBLIC_INDEXING_ENABLED; await db.close();
 }

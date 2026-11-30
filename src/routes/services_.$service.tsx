@@ -1,5 +1,4 @@
-import { translate } from "../domain/i18n";
-import { useEdition } from "../components/edition";
+import { settingsFromMatches } from "../i18n/editions";
 import { pageHead } from "../domain/seo";
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { PublicLayout } from "../components/layout";
@@ -19,28 +18,26 @@ export const Route = createFileRoute("/services_/$service")({
       result,
     };
   },
-  head: ({ loaderData, match }) => loaderData ? pageHead(
-    loaderData.service.id === "sea" ? translate(match.context.edition.locale, "Sea Freight in Slovenia") : translate(match.context.edition.locale, "{service} Companies in Slovenia", { service: translate(match.context.edition.locale, loaderData.service.name) }),
+  head: ({ loaderData, matches }) => loaderData ? pageHead(
+    loaderData.service.id === "sea" ? "Sea Freight in Slovenia" : `${loaderData.service.name} Companies in Slovenia`,
     loaderData.service.id === "sea"
-      ? translate(match.context.edition.locale, "Compare sea freight and container shipping providers in Slovenia. Plan ocean freight via Koper, FCL or LCL, local handling and inland delivery.")
-      : translate(match.context.edition.locale, "Find {service} providers with offices in Slovenia. Compare published services, local offices and direct company contacts.", { service: translate(match.context.edition.locale, loaderData.service.name).toLocaleLowerCase(match.context.edition.locale) }),
-    `/services/${loaderData.service.id}`,
-    match.context.edition,
+      ? "Compare sea freight and container shipping providers in Slovenia. Plan ocean freight via Koper, FCL or LCL, local handling and inland delivery."
+      : `Find ${loaderData.service.name.toLowerCase()} providers with offices in Slovenia. Compare published services, local offices and direct company contacts.`,
+    `/services/${loaderData.service.id}`, settingsFromMatches(matches),
   ) : {},
   component: Page,
 });
 function Page() {
-  const { t } = useEdition();
   const { service, result } = Route.useLoaderData(),
     navigate = useNavigate();
   return (
     <PublicLayout>
-      <BreadcrumbTrail items={[{name:t("Services"),path:"/services"},{name:t(service.name),path:`/services/${service.id}`}]}/>
+      <BreadcrumbTrail items={[{name:"Services",path:"/services"},{name:service.name,path:`/services/${service.id}`}]}/>
       <Directory
         referralSource={{placement:"service",content:service.id}}
         result={result}
-        title={service.id === "sea" ? t("Sea freight in Slovenia.") : t("{service} companies in Slovenia.", { service: t(service.name) })}
-        subtitle={service.id === "sea" ? t("Find ocean freight and container shipping providers with Slovenian offices. Compare services for FCL, LCL and onward delivery through Koper.") : t(service.description)}
+        title={service.id === "sea" ? "Sea freight in Slovenia." : `${service.name} companies in Slovenia.`}
+        subtitle={service.id === "sea" ? "Find ocean freight and container shipping providers with Slovenian offices. Compare services for FCL, LCL and onward delivery through Koper." : service.description}
         onChange={(patch) =>
           void navigate({
             to: "/companies",

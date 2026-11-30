@@ -11,7 +11,7 @@ describe("Mediašped quote handoffs", () => {
     expect(destination.searchParams.get("utm_source")).toBe("logisticsworld.eu");
     expect(destination.searchParams.get("utm_content")).toBe("blog:shipping-through-koper");
     expect([...destination.searchParams.keys()].every(key => key.startsWith("utm_"))).toBe(true);
-    expect(writeDataPoint.mock.calls[0][0]).toEqual({ indexes: ["mediasped"], blobs: ["quote_handoff", "blog", "shipping-through-koper"], doubles: [1] });
+    expect(writeDataPoint.mock.calls[0][0]).toEqual({ indexes: ["mediasped"], blobs: ["quote_handoff", "blog", "shipping-through-koper", "logisticsworld.eu", "en"], doubles: [1] });
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
   });

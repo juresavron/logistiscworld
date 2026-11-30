@@ -20,13 +20,13 @@ import { DirectoryBrand } from "./layout";
 import { signIn, signOut } from "../server/admin";
 import type { AdminSession, CatalogEntry } from "../domain/catalog";
 import { countryName } from "../domain/company";
-import { EditionProvider } from "./edition";
-import { liveEnglishEdition, siteEditions } from "../domain/editions";
+import { EditionContext } from "../i18n/context";
+import { defaultSettings, editions } from "../i18n/editions";
 
 import { Monogram } from "./ui";
 
 export function AdminLogin({ configured }: { configured: boolean }) {
-  return <EditionProvider edition={liveEnglishEdition}><AdminLoginForm configured={configured}/></EditionProvider>;
+  return <EditionContext.Provider value={defaultSettings}><AdminLoginForm configured={configured}/></EditionContext.Provider>;
 }
 function AdminLoginForm({ configured }: { configured: boolean }) {
   const router = useRouter();
@@ -60,23 +60,23 @@ export function AdminLayout({ children, user }: { children: React.ReactNode; use
   const mobileToggle = useRef<HTMLButtonElement>(null);
   const preferenceKey = "logistics-slovenia:admin-edition";
   const languageNames = { en: "English", de: "German", it: "Italian", hu: "Hungarian", cs: "Czech", sk: "Slovak", pl: "Polish" };
-  const selectedEdition = siteEditions.find(edition => edition.canonicalOrigin === selectedOrigin);
+  const selectedEdition = editions.find(edition => edition.origin === selectedOrigin);
   const pageTitle = path === "/admin/overview" ? "Overview" : path === "/admin/editions" ? "Language editions"
     : path === "/admin/submissions" ? "Company submissions" : path.startsWith("/admin/companies/") ? "Company editor" : "Company catalog";
   useEffect(() => { setMobileOpen(false); }, [path]);
   useEffect(() => {
     try {
       const saved = sessionStorage.getItem(preferenceKey);
-      if (saved && siteEditions.some(edition => edition.canonicalOrigin === saved)) setSelectedOrigin(saved);
+      if (saved && editions.some(edition => edition.origin === saved)) setSelectedOrigin(saved);
     } catch { /* Selection is a convenience, not authorization or saved catalog state. */ }
   }, []);
   const changeEdition = (value: string) => {
-    if (value !== "all" && !siteEditions.some(edition => edition.canonicalOrigin === value)) return;
+    if (value !== "all" && !editions.some(edition => edition.origin === value)) return;
     setSelectedOrigin(value);
     try { sessionStorage.setItem(preferenceKey, value); } catch { /* Private browsing may reject preferences. */ }
   };
   return (
-    <EditionProvider edition={liveEnglishEdition}><div lang="en" className={`admin-shell${collapsed ? " admin-shell--collapsed" : ""}`}>
+    <EditionContext.Provider value={defaultSettings}><div lang="en" className={`admin-shell${collapsed ? " admin-shell--collapsed" : ""}`}>
       <aside className="admin-sidebar">
         <DirectoryBrand />
         <span className="workspace-label">Slovenia · Admin panel</span>
@@ -111,21 +111,21 @@ export function AdminLayout({ children, user }: { children: React.ReactNode; use
           <nav className="admin-breadcrumb" aria-label="Admin breadcrumbs"><Link to="/admin/overview">Admin</Link><ChevronRight size={14}/><span aria-current="page">{pageTitle}</span></nav>
           <label className="admin-edition-picker"><Globe size={15}/><select aria-label="Edition context" value={selectedOrigin} onChange={event => changeEdition(event.target.value)}>
             <option value="all">All editions · Shared catalog</option>
-            {siteEditions.map(edition => <option key={edition.canonicalOrigin} value={edition.canonicalOrigin}>{languageNames[edition.locale]} — {new URL(edition.canonicalOrigin).hostname}{edition.status === "live" ? "" : " (draft)"}</option>)}
+            {editions.map(edition => <option key={edition.origin} value={edition.origin}>{languageNames[edition.locale]} — {new URL(edition.origin).hostname}</option>)}
           </select></label>
           <button className="text-link admin-signout" aria-label="Sign out" onClick={async () => { try { await signOut(); await router.invalidate(); } catch { setError("Could not sign out. Please retry."); } }}><LogOut size={15}/><span>Sign out</span></button>
         </div>
         <div className="admin-demo-note">
-          <strong>{selectedEdition ? `${languageNames[selectedEdition.locale]} · ${new URL(selectedEdition.canonicalOrigin).hostname}` : "Shared Slovenian catalog"}</strong>
+          <strong>{selectedEdition ? `${languageNames[selectedEdition.locale]} · ${new URL(selectedEdition.origin).hostname}` : "Shared Slovenian catalog"}</strong>
           <span> Company edits apply across editions. Draft changes become public only after publication.</span>
-          {selectedEdition?.status !== "live" && selectedEdition && <span> This edition is not released; domain activation is unverified.</span>}
+          {selectedEdition && <span> The selected edition uses the shared catalog; this selector does not check domain health.</span>}
           {error && <span role="alert">{error}</span>}
         </div>
         <main id="main-content" className="admin-content">
           {children}
         </main>
       </div>
-    </div></EditionProvider>
+    </div></EditionContext.Provider>
   );
 }
 export function AdminCatalog({ entries }: { entries: CatalogEntry[] }) {

@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Plus } from "lucide-react";
 import type { AdminSession, CatalogEntry } from "../domain/catalog";
-import { siteEditions } from "../domain/editions";
+import { editions } from "../i18n/editions";
 
 export function AdminOverview({ entries, pendingSubmissions, user }: {
   entries: CatalogEntry[];
@@ -12,7 +12,6 @@ export function AdminOverview({ entries, pendingSubmissions, user }: {
     (!entry.published || JSON.stringify(entry.draft) !== JSON.stringify(entry.published)));
   const published = entries.filter(entry => entry.published && !entry.archived).length;
   const archived = entries.filter(entry => entry.archived).length;
-  const pendingEditions = siteEditions.filter(edition => edition.status !== "live").length;
   const recentDrafts = [...drafts].sort((a, b) => b.savedAt.localeCompare(a.savedAt)).slice(0, 5);
   const savedDate = new Intl.DateTimeFormat("en-GB", {
     dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Ljubljana",
@@ -55,10 +54,10 @@ export function AdminOverview({ entries, pendingSubmissions, user }: {
         </table></div> : <div className="empty-state"><h3>No drafts awaiting review</h3><p>Review incoming submissions or add a company to start a private draft.</p></div>}
       </section>
       <section className="catalog-panel" aria-labelledby="overview-editions">
-        <div className="catalog-toolbar"><div><h2 id="overview-editions">Language editions</h2><p>{pendingEditions} registered domains in preparation.</p></div></div>
+        <div className="catalog-toolbar"><div><h2 id="overview-editions">Language editions</h2><p>{editions.length} configured production language editions.</p></div></div>
         <div className="admin-overview-checklist">
-          <p>Review the interface dictionaries, English source content and release requirements before enabling a new edition.</p>
-          <ul><li>All editions list companies in Slovenia.</li><li>New domains remain excluded from indexing in the application.</li><li>Registration does not confirm DNS, TLS or deployment readiness.</li></ul>
+          <p>Review the shared catalog and translation inventory to maintain consistent company facts across every edition.</p>
+          <ul><li>All editions list companies in Slovenia.</li><li>Each canonical origin has language alternatives and a publication-backed sitemap.</li><li>Indexing requires the public indexing setting and configured catalog; this view does not check live domain health.</li></ul>
           <Link className="button outline" to="/admin/editions">Review language editions <ArrowUpRight size={15} aria-hidden="true"/></Link>
         </div>
       </section>

@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AdminLayout, AdminLogin } from "../components/admin";
 import { AdminOverview } from "../components/admin-overview";
-import { EditionProvider } from "../components/edition";
-import { liveEnglishEdition } from "../domain/editions";
+import { EditionContext } from "../i18n/context";
+import { defaultSettings } from "../i18n/editions";
 import { getAdminCatalog, getAdminSession } from "../server/admin";
 import { getSubmissionInbox } from "../server/submissions";
 
@@ -25,9 +25,9 @@ export const Route = createFileRoute("/admin_/overview")({
 
 function Page() {
   const { session, entries, pendingSubmissions } = Route.useLoaderData();
-  return <EditionProvider edition={liveEnglishEdition}><div lang="en">
+  return <EditionContext.Provider value={defaultSettings}><div lang="en">
     {session.user && pendingSubmissions !== null
       ? <AdminLayout user={session.user}><AdminOverview entries={entries} pendingSubmissions={pendingSubmissions} user={session.user}/></AdminLayout>
       : <AdminLogin configured={session.configured}/>}
-  </div></EditionProvider>;
+  </div></EditionContext.Provider>;
 }

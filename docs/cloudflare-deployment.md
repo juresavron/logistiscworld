@@ -1,90 +1,132 @@
 # Cloudflare Workers deployment
 
-The application is configured for Cloudflare Workers with the official Cloudflare Vite plugin. Worker name: `logisticsworld`. The repository name remains `juresavron/logistiscworld`.
+Worker name: `logisticsworld`. Repository: `juresavron/logistiscworld`.
+The public display brand in the pending local change is **Logistics Slovenia**;
+that rename does not change infrastructure, database or analytics identifiers.
 
-## Connect the GitHub repository
+## Current production baseline and pending release
 
-In Cloudflare's Workers & Pages dashboard, create a Worker using the existing GitHub repository:
+The deployed seven-language baseline is source
+`b5eaec844c54c0c4505965f77c878b17e374dc1c` (30 November 2026). It includes
+seven active translated domains, illustrated articles, reciprocal hreflang and
+45 sitemap URLs per language. The canonical English origin is
+`https://freightforwarderslovenia.eu`.
 
-- Repository: `juresavron/logistiscworld`
-- Branch: `main`
-- Root directory: repository root
-- Worker/project name: `logisticsworld` (must match `wrangler.jsonc`)
-- Build command: `npm run build`
-- Deploy command: `npx wrangler deploy`
-- Node.js version: 22.16.0 or newer supported version
+The local reconciliation of PR #12 adds the OnlyWorld-style admin overview and
+edition inventory and updates the display brand. These local changes have not
+been deployed by this work. Existing translation/indexing behavior must be
+preserved; the domains are not pending untranslated launches.
 
-No database settings are required for the sourced static preview. Authenticated editing remains unavailable until its separate database is configured; see [persistent catalog activation](persistent-catalog.md). Wrangler deployment authentication is supplied by Cloudflare's Git integration. Once connected, pushes to the production branch trigger a build/deploy.
+The Worker entry is `src/server.ts`. Its public redirects preserve equivalent
+paths and queries from `logisticsworld.eu` and `www` aliases. Administration
+and server-function requests retain their original origins and session behavior.
 
-After deployment, open the exact `workers.dev` URL Cloudflare returns and check the homepage, company directory, a profile, comparison, and demo admin editor. The account's Workers subdomain is assigned by Cloudflare and is not assumed in the source.
+## Configuration to preserve
 
-## CLI alternative
+`wrangler.jsonc` keeps the existing 16 custom-domain routes: apex and `www`
+for the seven language domains plus the legacy English domain. The domain map
+has one source of truth in `src/i18n/editions.ts`; see
+[language editions](country-sites.md).
+
+Preserve `keep_vars: true`, the configured Supabase runtime bindings and any
+secret bindings, `PUBLIC_INDEXING_ENABLED`, the `REFERRALS` analytics binding,
+and the `logisticsworld_referrals` dataset. The pending brand/admin release
+does not require replacing domain assignments, clearing variables or creating
+another Worker.
+
+Before deployment, inspect the intended account's Worker bindings and domain
+attachments. Preserve any additional existing attachments. Diagnose custom-domain
+conflicts or zone issues without deleting unrelated DNS records.
+
+## Authenticate securely
+
+The current native Cloudflare CLI session is unauthenticated. Use authorized
+account access supplied through secure environment settings: a scoped
+`CLOUDFLARE_API_TOKEN` and the non-secret `CLOUDFLARE_ACCOUNT_ID`, or an
+authorized interactive login where available. Deployment-token permissions must
+cover the existing Worker, assets and any required custom-domain operations for
+the relevant zones.
+
+Never put token values in chat, source files, client-side variables or shell
+command text. Reuse existing secure bindings rather than adding duplicate
+credential requirements. Saving environment requirements alone does not inject
+a credential or deploy a release. Continue independent installation and checks
+while account access is being configured.
+
+## Validate and deploy
+
+Requires Node.js 22.12+; CI pins 22.23.4.
 
 ```sh
 npm ci
-npx wrangler login
+npm run check
+npm run smoke:database
+node scripts/smoke.mjs
+node scripts/smoke-editions.mjs
+npm run deploy:check
+node scripts/smoke-editions.mjs --worker
+```
+
+Build commands share and clean `dist`; run them sequentially. Node smoke output
+is not a deployment artifact. `deploy:check` rebuilds the Workers bundle and
+runs a dry run without publication. The edition checks exercise 315 public
+pages and the corpus, origins, hreflang, photographs, redirects and isolation
+against a controlled database boundary.
+
+After checks pass and account access is verified:
+
+```sh
 npm run deploy
 ```
 
-With multiple accounts, choose the intended account during setup. For noninteractive CI, supply a scoped `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as protected CI secrets. Never commit credentials or put them in client-side environment variables.
+This builds the current Workers artifact and deploys through Wrangler. Inspect
+the exact account, Worker and resulting version rather than assuming a
+successful local build changed production.
 
-## Seven language domains — prepared deployment
+Verify all canonical apex HTTPS origins, `www` and legacy redirects, static
+assets, the real catalog, language metadata, sitemaps, private responses and
+authorized admin workflows. Approved canonical public pages remain indexable;
+filtered/private and preview routes remain excluded. Record the deployed source
+and Worker version for the new brand/admin release.
 
-The owner authorized connecting all seven registered language domains on
-29 November 2026. `wrangler.jsonc` lists all seven apex/`www` pairs alongside
-the existing two English-site routes, all on Worker `logisticsworld`.
-See [the domain map and release gates](country-sites.md).
+## Optional GitHub build integration
 
-Before deploying, use an authenticated Cloudflare account with access to the
-existing Worker and all relevant zones. Supply `CLOUDFLARE_API_TOKEN` securely
-and `CLOUDFLARE_ACCOUNT_ID` through environment settings. A scoped Cloudflare
-Workers deployment token must cover script/assets deployment and custom-domain
-management for the relevant zones. Do not put token values in the repository,
-chat or shell command text.
+If the existing Worker does not already have a verified automatic build
+connection, configure the existing `juresavron/logistiscworld` repository rather
+than creating a duplicate Worker:
 
-Inspect the current account's Worker bindings and domain list before applying
-the configuration. Preserve existing Supabase plain/secret bindings, the
-`REFERRALS` dataset and any additional existing domain attachments. Native
-`npm run deploy` rebuilds the Workers artifact and applies the prepared custom
-domains. A custom-domain conflict or inactive zone must be diagnosed rather
-than deleting unrelated DNS records blindly. The alternate module uploader
-does not apply the `routes` array and needs separate account API attachment calls.
+- Branch: `main`
+- Root: repository root
+- Worker/project name: `logisticsworld`
+- Build command: `npm run build`
+- Deploy command: `npx wrangler deploy`
+- Node.js: 22.23.4, matching CI
 
-Verify apex and `www` HTTPS responses, expected language/canonical origin,
-static assets, real published catalog and protected administration after
-deployment. New editions remain noindex, disallow crawling and withhold their
-sitemaps until translation review and indexing release. Do not mark a pending
-edition live merely because its hostname responds.
+Cloudflare's Git integration supplies its deployment authentication once
+configured. A GitHub commit alone does not prove deployment; verify the build
+connection and resulting Worker version. The 11 October receipt below records
+that this connection was not enabled then, not its current state.
 
-Current local validation is not proof of account access or a deployed release.
-The running environment still needs the saved API/network requirements applied
-and credentials entered before deployment can proceed.
+## Historical first deployment — 11 October 2026
 
-## Local checks
-
-```sh
-npm run typecheck
-npm test
-npm run smoke
-npm run deploy:check
-```
-
-`smoke` builds a Node-only version for direct server-handler route checks. `deploy:check` rebuilds for the actual Workers runtime and runs Wrangler's deployment dry run. Always deploy through `npm run deploy`, or run `npm run build` immediately before `npx wrangler deploy`; the Node smoke output is not the deployment artifact.
-
-## Launch state
-
-The site has 25 sourced company listings and a connected independent Supabase project. The SEO release permits indexing only on canonical public production pages and serves a publication-backed sitemap; previews and private/search-filter routes remain noindex. `PUBLIC_INDEXING_ENABLED` is part of the Worker config and both deployment transports. See [SEO launch controls](seo-strategy.md). The first administrator account and hosted editor verification remain pending; see [activation and verification](persistent-catalog.md).
-
-## Verified first deployment
-
-- URL: https://logisticsworld.worldfans.workers.dev/
+- Preview URL: https://logisticsworld.worldfans.workers.dev/
 - Worker: `logisticsworld`
-- Source app commit: `325be50839cfb9d6b5b9ac0999c0dab31fafd723`
+- App source: `325be50839cfb9d6b5b9ac0999c0dab31fafd723`
 - Deployment ID: `3e2acbc6f4fc4b7ba64b56b073aaa2ed`
-- Published: 11 October 2026 through the connected Cloudflare API.
 
-The account had no configured build token and the target repository was unavailable to the Git build autofill API, so automatic Git deployments were not enabled. Native asset upload via the connector returned HTTP 401. The demo was therefore deployed through the supported multipart Worker module API, with the existing JS/CSS assets supplied as text modules and served by a small entry handler. This preserves server rendering and all app routes. Static requests on this fallback invoke the Worker and count toward Worker usage; native static-asset hosting remains the preferred normal deployment path.
+The connected API published this first demo. At that time, the account had no
+configured build token, the repository was unavailable to Git build autofill,
+and native asset upload through the connector returned HTTP 401. The demo used
+multipart Worker modules with JS/CSS text modules instead of native assets.
+These are historical observations, not a diagnosis of the current CLI session.
 
-To reproduce a connector-compatible package, run `npm run build && node scripts/package-worker-modules.mjs`. The generated `dist/worker-modules.json` contains `metadata` and `modules`; upload these using Cloudflare's multipart script API. No credentials are included. The initial deployment used content-hash ETags; the reproducible packager uses SHA-256 ETags with equivalent cache behavior. Running a normal authenticated `npm run deploy` replaces this transport with native asset storage.
+The alternate package command remains
+`npm run build && node scripts/package-worker-modules.mjs`. Its output
+`dist/worker-modules.json` contains metadata and modules, without credentials.
+An alternate uploader must use the current server entry and preserve bindings;
+it does not apply Wrangler's routes automatically. Prefer the normal
+authenticated deployment path when available.
 
-GitHub commits alone will not update the live demo until its build connection is configured.
+See [persistent catalog](persistent-catalog.md), [launch receipts](launch-verification.md)
+and [referral evidence](mediasped-referrals.md) for separately dated operational
+history. Local checks, publication receipts and Google indexing are distinct.

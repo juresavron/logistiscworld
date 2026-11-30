@@ -157,6 +157,6 @@ export function readingMinutes(post: BlogPost) {
   return Math.max(1, Math.ceil(words / 200));
 }
 
-export function formatBlogDate(date: string) {
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
+export function formatBlogDate(date: string, locale = "en-GB") {
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
 }

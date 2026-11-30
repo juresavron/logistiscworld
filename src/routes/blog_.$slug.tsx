@@ -1,4 +1,5 @@
-import { useEdition } from "../components/edition";
+import { blogImage } from "../data/blog-images";
+import { settingsFromMatches, translate } from "../i18n/editions";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { BlogArticle } from "../components/blog";
 import { PublicLayout } from "../components/layout";
@@ -11,21 +12,18 @@ export const Route = createFileRoute("/blog_/$slug")({
     if (!post) throw notFound();
     return post;
   },
-  head: ({ loaderData: post, match }) => {
+  head: ({ loaderData: post, matches }) => {
     if (!post) return {};
-    const head = pageHead(post.title, post.description, `/blog/${post.slug}`, match.context.edition);
-    return { ...head, meta: [...head.meta.filter(meta => !("property" in meta && meta.property === "og:type")), { property: "og:type", content: "article" }, { property: "article:published_time", content: `${post.publishedAt}T00:00:00+01:00` }] };
+    const head = pageHead(post.title, post.description, `/blog/${post.slug}`, settingsFromMatches(matches),);
+    const settings = settingsFromMatches(matches);
+    const image = new URL(blogImage(post).src, settings.edition.origin).href;
+    return { ...head, meta: [{ property: "og:image", content: image }, { property: "og:image:alt", content: translate(blogImage(post).alt, settings.messages) }, { name: "twitter:card", content: "summary_large_image" }, { name: "twitter:image", content: image }, ...head.meta.filter(meta => !("property" in meta && meta.property === "og:type")), { property: "og:type", content: "article" }, { property: "article:published_time", content: `${post.publishedAt}T00:00:00+01:00` }] };
   },
   component: Page,
-  notFoundComponent: BlogNotFound,
+  notFoundComponent: () => <PublicLayout><div className="wrap section blog-not-found"><span className="eyebrow">GUIDE NOT FOUND</span><h1>This guide isn’t here.</h1><p>Explore our latest articles for practical shipping advice.</p><Link className="button dark" to="/blog">Back to the blog</Link></div></PublicLayout>,
 });
 
 function Page() {
   const post = Route.useLoaderData();
   return <PublicLayout><BlogArticle post={post}/></PublicLayout>;
-}
-
-function BlogNotFound() {
-  const { t } = useEdition();
-  return <PublicLayout><div className="wrap section blog-not-found"><span className="eyebrow">{t("GUIDE NOT FOUND")}</span><h1>{t("This guide isn’t here.")}</h1><p>{t("Explore our latest articles for practical shipping advice.")}</p><Link className="button dark" to="/blog">{t("Back to the blog")}</Link></div></PublicLayout>;
 }

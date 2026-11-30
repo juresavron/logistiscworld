@@ -1,14 +1,14 @@
-import { translate } from "../domain/i18n";
+import { settingsFromMatches } from "../i18n/editions";
 import { pageHead } from "../domain/seo";
 import { emptySearch } from "../domain/search";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { PublicLayout } from "../components/layout";
 export const Route = createFileRoute("/methodology")({
-  head: ({ match }) => pageHead(translate(match.context.edition.locale, "How to Compare Logistics Companies"), translate(match.context.edition.locale, "Understand how Logistics Slovenia helps you compare logistics providers by services, offices, and coverage, and what has been checked."), "/methodology", match.context.edition),
+  head: ({ matches }) => pageHead('How to Compare Logistics Companies', 'Understand how Logistics Slovenia helps you compare logistics providers by services, offices, and coverage, and what has been checked.', '/methodology', settingsFromMatches(matches),),
   component: () => (
     <PublicLayout>
-      <div className="wrap section editorial" lang="en">
+      <div className="wrap section editorial">
         <span className="eyebrow">OUR APPROACH</span>
         <h1>
           A useful directory
