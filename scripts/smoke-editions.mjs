@@ -48,20 +48,20 @@ try {
       for (const other of editions) assert.ok(html.includes(`rel="alternate" hrefLang="${other.locale}" href="${other.origin}${new URL(url).pathname}"`),url+': reciprocal language link');
       assert.ok(html.includes('content="index, follow"'),url+': indexability');
       assert.equal((html.match(/<title>/g)||[]).length,1,url+': one title');
-      assert.ok(html.includes('<main id="main-content">'),url+': public page rendered without the root error boundary');
+      assert.ok((/<main\b[^>]*\bid="main-content"/.test(html)),url+': public page rendered without the root error boundary');
       assert.equal(response.headers.get('Content-Language'),edition.locale);
       const visible=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,'');
-      assert.ok(!/LogisticsWorld/i.test(visible),url+': retired brand is absent from rendered public content');
+      assert.ok(!/LogisticsWorld|Logistics\s+Slovenia/i.test(visible),url+': retired brand is absent from rendered public content');
       const schemas=[...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(([,json])=>JSON.parse(json)).flatMap(schema=>schema['@graph']??[schema]);
-      assert.ok(schemas.some(schema=>schema['@type']==='Organization' && schema.name==='Logistics Slovenia'),url+': proper organization brand');
-      assert.ok(schemas.some(schema=>schema['@type']==='WebSite' && schema.name==='Logistics Slovenia'),url+': proper website brand');
-      assert.ok(/LOGISTICS\s*SLOVENIA/i.test(visible.replace(/<[^>]+>/g,'')),url+': proper public wordmark');
-      if (edition.locale !== 'en' && new URL(url).pathname !== '/companies/mediasped') assert.ok(!html.includes('<title>Freight Forwarders in Slovenia | Logistics Slovenia</title>'),url+': translated title');
+      assert.ok(schemas.some(schema=>schema['@type']==='Organization' && schema.name==='Freight Slovenia'),url+': proper organization brand');
+      assert.ok(schemas.some(schema=>schema['@type']==='WebSite' && schema.name==='Freight Slovenia'),url+': proper website brand');
+      assert.ok(/FREIGHT\s*SLOVENIA/i.test(visible.replace(/<[^>]+>/g,'')),url+': proper public wordmark');
+      if (edition.locale !== 'en' && new URL(url).pathname !== '/companies/mediasped') assert.ok(!html.includes('<title>Freight Forwarders in Slovenia | Freight Slovenia</title>'),url+': translated title');
       if (new URL(url).pathname.startsWith('/blog/')) {
         const schema=[...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(match=>JSON.parse(match[1])).find(value=>value['@type']==='BlogPosting');
         assert.equal(schema.inLanguage,edition.locale);
-        assert.equal(schema.author.name,'Logistics Slovenia');
-        assert.equal(schema.publisher.name,'Logistics Slovenia');
+        assert.equal(schema.author.name,'Freight Slovenia');
+        assert.equal(schema.publisher.name,'Freight Slovenia');
         assert.equal(schema.mainEntityOfPage,url);
         assert.equal(new URL(schema.image).origin,edition.origin);
         assert.ok(html.includes('<img src="/assets/blog-')||html.includes('<img src="/assets/koper-'),url+': photograph');

@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --ink: #18382f;
-  --forest: #183d32;
-  --forest-deep: #112e26;
-  --cream: #faf9f5;
-  --soft: #f0f1eb;
-  --line: #dfe3da;
-  --muted: #64736c;
-  --orange: #f18d62;
-  --orange-light: #fff0e7;
+  --ink: #1b2a32;
+  --forest: #1b2a32;
+  --forest-deep: #142129;
+  --cream: #f5f7f8;
+  --soft: #edf1f4;
+  --line: #dce3e7;
+  --muted: #596a74;
+  --orange: #f2c744;
+  --orange-light: #fff8de;
   --white: #fff;
   --radius: 12px;
   font-family:

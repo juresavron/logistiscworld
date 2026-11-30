@@ -17,7 +17,7 @@ export const Route = createFileRoute("/admin_/editions")({
   loader: async () => ({ session: await getAdminSession() }),
   staleTime: 0,
   head: () => ({ meta: [
-    { title: "Language editions | Logistics Slovenia" },
+    { title: "Language editions | Freight Slovenia" },
     { name: "robots", content: "noindex, nofollow" },
   ] }),
   component: Page,

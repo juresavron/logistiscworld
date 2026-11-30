@@ -1,4 +1,4 @@
-# Logistics Slovenia
+# Freight Slovenia
 
 A directory for finding and directly contacting Slovenian logistics companies.
 Built with React, TypeScript, TanStack Start, Tailwind and Cloudflare Workers,
@@ -13,7 +13,7 @@ site is https://freightforwarderslovenia.eu; public URLs on
 `logisticsworld.eu` redirect permanently to their English equivalents.
 
 This working change reconciles the earlier PR #12 administration work with that
-release. **Logistics Slovenia** is the proposed display brand in this change,
+release. **Freight Slovenia** is the proposed display brand in this change,
 and the OnlyWorld-style administration overview and edition inventory are local
 changes awaiting validation and deployment. Their presence in source does not
 mean the new brand or administration screens have been published. Worker,

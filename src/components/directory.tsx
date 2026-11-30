@@ -30,11 +30,11 @@ export function Directory({ result, onChange, title, subtitle = "Find the servic
         <h1>{title ?? <>Freight forwarders <span>in Slovenia.</span></>}</h1>
         <p>{subtitle}</p>
         </div>
-      <form className="directory-search" role="search" onSubmit={e => { e.preventDefault(); onChange({ q, page: 1 }); }}>
-        <Search size={21}/>
-        <label className="sr-only" htmlFor="company-search">Company, service, or city</label>
+      <form className="directory-search-block" role="search" onSubmit={e => { e.preventDefault(); onChange({ q, page: 1 }); }}>
+        <label className="directory-search-label" htmlFor="company-search">Company, service, or city</label>
+        <div className="directory-search"><Search size={21} aria-hidden="true"/>
         <input id="company-search" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Company, service, or city" maxLength={100}/>
-        <button className="button dark" type="submit">Search <ArrowRight size={17}/></button>
+        <button className="button dark" type="submit">Search</button></div>
       </form>
       </div>
     </section>
@@ -54,7 +54,7 @@ export function Directory({ result, onChange, title, subtitle = "Find the servic
           <label className="field"><span>Serves country</span><select value={s.coverage} onChange={e => onChange({coverage:e.target.value as CountryCode | "",page:1})}><option value="">Any destination</option>{countries.map(c => <option value={c.code} key={c.code}>{c.name}</option>)}</select><small>Where the Slovenian provider offers services.</small></label>
         </div>
         <fieldset><legend>Special capabilities <span>Must include all selected</span></legend><div className="capability-options">{capabilityOptions.map(v => <label className="check-label" key={v}><input type="checkbox" checked={s.capabilities.includes(v)} onChange={() => onChange({capabilities:s.capabilities.includes(v) ? s.capabilities.filter(c => c !== v) : [...s.capabilities,v],page:1})}/><span>{v}</span></label>)}</div></fieldset>
-        <button className="filter-done" onClick={() => setFiltersOpen(false)}>Done <ArrowRight size={16}/></button>
+        <button className="filter-done" onClick={() => setFiltersOpen(false)}>Done</button>
       </div>
       <div className="results">
         <div className="results-heading">

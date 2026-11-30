@@ -7,6 +7,7 @@ import {
   Scripts,
   Link,
 } from "@tanstack/react-router";
+import favicon from "../assets/freight-slovenia.svg?url";
 import stylesheet from "../styles.css?url";
 import countryStylesheet from "../country-site.css?url";
 import adminStylesheet from "../admin-site.css?url";
@@ -22,16 +23,16 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Logistics Slovenia — find your logistics partner" },
+      { title: "Freight Slovenia — find your logistics partner" },
       {
         name: "description",
         content:
           "Find local freight forwarders and logistics providers in Slovenia. Browse services, coverage, and company details.",
       },
       { name: "robots", content: robotsDirective(loaderData?.indexingEnabled ?? false, matches.at(-1)?.pathname ?? "/", matches.at(-1)?.search ?? {}, matches.every(match => match.status === "success")) },
-      { name: "theme-color", content: "#252c2f" },
+      { name: "theme-color", content: "#1b2a32" },
     ],
-    links: [{ rel: "stylesheet", href: stylesheet }, { rel: "stylesheet", href: countryStylesheet }, { rel: "stylesheet", href: adminStylesheet }, { rel: "stylesheet", href: blogStylesheet }, { rel: "stylesheet", href: featuredStylesheet }],
+    links: [{ rel: "icon", type: "image/svg+xml", href: favicon }, { rel: "stylesheet", href: stylesheet }, { rel: "stylesheet", href: countryStylesheet }, { rel: "stylesheet", href: adminStylesheet }, { rel: "stylesheet", href: blogStylesheet }, { rel: "stylesheet", href: featuredStylesheet }],
   }),
   component: Root,
   notFoundComponent: () => (
@@ -64,7 +65,7 @@ function Root() {
     <EditionContext.Provider value={{ edition, messages }}><html lang={edition.locale}>
       <head>
         <HeadContent />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@graph": [{ "@type": "Organization", "@id": `${siteOrigin}/#organization`, name: "Logistics Slovenia", url: siteOrigin }, { "@type": "WebSite", "@id": `${siteOrigin}/#website`, name: "Logistics Slovenia", url: siteOrigin, inLanguage: edition.locale, publisher: { "@id": `${siteOrigin}/#organization` } }] }) }}/>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@graph": [{ "@type": "Organization", "@id": `${siteOrigin}/#organization`, name: "Freight Slovenia", url: siteOrigin }, { "@type": "WebSite", "@id": `${siteOrigin}/#website`, name: "Freight Slovenia", url: siteOrigin, inLanguage: edition.locale, publisher: { "@id": `${siteOrigin}/#organization` } }] }) }}/>
       </head>
       <body>
         <a className="skip-link" href="#main-content">
