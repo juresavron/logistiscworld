@@ -1,40 +1,63 @@
-# Administration analytics and recent activity
+# Audience analytics and recent activity
 
-`/admin/analytics` is available to active administrator memberships. It uses the same validated Auth session as company administration and returns private, no-store responses. Editors and unaffiliated Auth users cannot call its server function. The edition selector filters traffic, and the date control offers 7 or 30 calendar days including the current, incomplete UTC day.
+`/admin/analytics` is restricted to active administrator memberships using the existing validated Auth session. Editors and unaffiliated users cannot call its server function. Responses remain private and no-store. The report filters seven language editions and today, 7 or 30 calendar days including the incomplete current UTC day.
 
-The dashboard shows browser page views, browser-tab visits, Mediašped quote handoffs, daily totals, language editions, popular pages, referring sites, countries, devices and handoff placements. A visit starts on the first recorded page in a tab or after 30 minutes of inactivity; this is not a unique-person count. Traffic measurement starts when this release is deployed. Historical quote handoffs remain available and can contain automated checks; a handoff is not a confirmed enquiry.
+## Metrics and the OnlyWorld reference
 
-## Collection and query boundary
+The visitor/session distinction, browser storage fallback, session attribution and automation signals follow the owner's OnlyWorld implementation. Freight Slovenia retains its own existing Analytics Engine pipeline and same-origin endpoint.
 
-The public browser component measures successful public router navigations, including client-side navigation. It does not run on private routes, previews, hidden tabs, known automation user agents, or browsers signalling DNT/GPC. It sends only the public path, referring hostname, a coarse device category and a new-visit boolean to a same-origin endpoint. Query strings and fragments are excluded. A timestamp in sessionStorage supports tab-visit counting; no cookie or identifier is sent. The server restricts payload sizes, validates paths and fields, and adds only country and canonical language/domain dimensions. No IP address, email, referrer path or visitor identity is written.
+- **Visitors:** distinct random browser IDs for the selected range, scoped to a domain. A 90-day localStorage ID persists across pages and tabs. Blocked storage falls back to one in-memory ID per page. These are browsers, not verified people; devices, storage clearing and separate language domains can count one person again.
+- **Sessions:** distinct session IDs, shared across tabs using localStorage, renewed after 30 minutes without measured activity.
+- **Page views:** successful public page loads and SPA navigations. Refreshes count as page views without creating a visitor or session.
+- **Quote clicks:** browser clicks on the Mediašped quote link, not confirmed enquiries.
+- **Engagement:** sessions with at least 10 measured active seconds, two page views or a quote click. Average active time uses only visible, focused browsing. Short page exits flush their measured time without automatically marking engagement.
+- **Acquisition:** direct, search, social, email, AI, referral and tagged campaigns. Session attribution survives internal navigation. Only referring hostnames and restricted campaign labels are collected; no full query strings, click identifiers, referrer paths, IPs or contact data are stored.
 
-Events use the existing `REFERRALS` Analytics Engine binding (`logisticsworld_referrals`). Existing `quote_handoff` and `verification` events retain their original encoding. New events use:
+Range-wide distinct totals are queried directly and never calculated by adding daily visitors. Analytics Engine can sample data; observed distinct counts cannot reconstruct identities omitted by sampling. Dashboard figures may be estimated and delayed. Counts cannot certify every browser is human.
 
-| Field | page_view meaning |
+## Traffic quality
+
+Known bot user agents, `navigator.webdriver`, server-available verified-bot/low-score signals, marked tests and admin browsers are excluded from audience metrics. Tests can use `?analytics_test=1`, `?preview=true` or `utm_medium=qa/test/preview`. Non-production hosts cannot collect production events. DNT/GPC opt-outs produce no event.
+
+Visiting administration sets a one-year per-domain exclusion cookie and a browser storage marker, including public browsing after sign-out. The HTTP-only admin-session cookie is independently checked at the collection endpoint. Other devices and domains need their own exclusion. These mechanisms cannot retroactively identify the owner's earlier visits.
+
+Excluded page-load attempts are stored separately with a reason and no browser/session identifier. Their dashboard count covers reported tracking attempts, not every bot request seen or blocked at the edge. Human-like automation can still evade these checks.
+
+The request boundary requires a same-origin JSON POST, bounds body size, validates allowlisted public paths and dimensions, rejects missing external IDs, derives domain/language/country on the server and never accepts arbitrary SQL.
+
+## Event encoding and history
+
+Existing `page_view`, `quote_handoff` and `verification` encodings remain compatible. Older open tabs can still write legacy `page_view` counters. Legacy page views, tab visits and raw redirect handoffs are displayed separately and never converted into visitor identities.
+
+New events use the existing `REFERRALS` dataset, `logisticsworld_referrals`:
+
+| Field | Meaning |
 | --- | --- |
 | index1 | Language locale |
-| blob1 | `page_view` |
-| blob2 | Public path without query or fragment |
-| blob3 | Referring hostname or `Direct / unknown` |
-| blob4 | Canonical hostname |
-| blob5 | Language locale |
-| blob6 | mobile, tablet or desktop |
-| blob7 | Country code or Unknown |
-| double1 | One page view |
-| double2 | One for a new tab visit, otherwise zero |
+| blob1 | `page_view_v2`, `engagement_v2`, `quote_click_v2`, or `excluded_v2` |
+| blob2 | Public path, without query or fragment |
+| blob3 | Referring hostname or Direct / unknown |
+| blob4 / blob5 | Canonical hostname / locale |
+| blob6 / blob7 | Device category / coarse country |
+| blob8 / blob9 | Anonymous browser / session UUID; blank for excluded attempts |
+| blob10 | Acquisition source category |
+| blob11 / blob12 | Restricted UTM medium / campaign label |
+| blob13 | external, internal, test, automation |
+| double1 | Page view or excluded page-load attempt |
+| double2 | Quote click |
+| double3 | Measured active seconds since last heartbeat |
+| double4 | Session has met engagement criteria |
 
-`ANALYTICS_SQL` is a native, account-scoped Analytics SQL binding. No API token is created or shipped. Server code issues only fixed statements against this dataset, with parameterized time and language bounds and a fixed production-host allowlist. The Analytics SQL API applies sampling weights to SUM automatically; multiplying by `_sample_interval` would count them twice. The dashboard shows a service-unavailable state when queries fail, rather than substituting zero figures.
+`ANALYTICS_SQL` is the account-scoped SQL binding. Report queries are fixed SELECTs with parameterized dates/locale and production-host allowlists. Native SQL applies weights to SUM automatically; do not multiply by sample intervals. Query failures show an unavailable state rather than invented zeros.
 
-Official API references: [SQL binding](https://developers.cloudflare.com/analytics/sql-api/workers-binding/), [Analytics Engine datasets and sampling](https://developers.cloudflare.com/analytics/sql-api/datasets/).
+References: [SQL binding](https://developers.cloudflare.com/analytics/sql-api/workers-binding/), [SQL aggregates and DISTINCT](https://developers.cloudflare.com/analytics/sql-api/sql-reference/functions/).
 
-## Mediašped presentation and activity popup
+## Mediašped ordering and activity
 
-Mediašped uses the regular directory card and profile layout. Featured badges, large promotional banners and its separate shipment section are removed. Its `featured` flag must also be false in the live catalog, using the existing publication workflow, so default ordering is alphabetical. Ownership is disclosed in the listing source note and methodology. Its optional quote contact remains a tracked outbound link.
+Mediašped retains the regular directory card/profile styling. Its live catalog priority flag is true at the owner's request, placing it first in default eligible results. Explicit A–Z sorting still follows company names. No quality ranking claim is made.
 
-The bottom-right activity card follows the owner's OnlyWorld reference but uses only a real recent Mediašped profile view. The public `/_activity` response exposes a rounded timestamp from the preceding six hours, shared across editions, with a 60-second cache and no visitor information. There is no invented count, location, person, fallback event or random activity. With no recent event, nothing is displayed. The copy says someone viewed the company profile, not that an enquiry was submitted.
-
-The card waits 6.5 seconds, minimizes after 12 seconds, respects reduced motion, and is shown at most once per tab session. Closing or following it mutes it for 24 hours. Private pages and Mediašped's own profile suppress it. All seven languages have explicit activity copy.
+The activity card uses only a recent external `page_view_v2` on the Mediašped profile. Admin visits, tests, detected automation and legacy events cannot trigger it. No activity is invented. A shared rounded timestamp is cached for 60 seconds; the v2 cache key invalidates earlier results. The card's existing delay, close/mute controls and seven-language copy remain.
 
 ## Validation
 
-Unit checks cover payload privacy, public-route exclusions, oversized and cross-origin writes, opt-outs, bounded filters, time windows, aggregation and actual/stale activity. Built-server checks cover anonymous, editor, administrator and revoked-member access. Existing database, translated-page and rendering checks remain required. Hosted checks regenerate binding types and compile the production Worker; local Node smoke checks do not provide a Cloudflare Analytics SQL binding.
+Unit tests cover identifiers across pages, inactivity/session renewal, blocked storage, source attribution, active time, exclusion privacy, malformed requests, whole-range distinct aggregation and genuine recent activity. Existing built-server checks cover anonymous, editor, administrator and revoked-member access. Database, multilingual route, production Worker build and package checks remain in CI. The build artifact contains no credentials and is retained for seven days for reproducible deployment.

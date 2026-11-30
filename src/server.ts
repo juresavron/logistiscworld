@@ -2,6 +2,7 @@ import { createStartHandler, defaultStreamHandler } from "@tanstack/react-start/
 import { recordPageView } from "./server/traffic.server";
 import { readRecentMediaSpedVisit } from "./server/analytics-report.server";
 import { editionForHost } from "./i18n/editions";
+import { exclusionCookie } from "./domain/analytics";
 const handler = createStartHandler(defaultStreamHandler);
 export default {
   async fetch(request: Request, ...args: Parameters<typeof handler> extends [unknown, ...infer Rest] ? Rest : never) {
@@ -17,7 +18,7 @@ export default {
       try {
         const {env}=await import("cloudflare:workers");
         if(env.PUBLIC_INDEXING_ENABLED !== "true")return Response.json(null,{headers});
-        const key=new Request("https://freightforwarderslovenia.eu/_activity");
+        const key=new Request("https://freightforwarderslovenia.eu/_activity?v=2");
         const cache=await caches.open("freight-public-activity");
         const cached=await cache.match(key); if(cached)return cached;
         const activity=await readRecentMediaSpedVisit(statement=>env.ANALYTICS_SQL.query(statement));
@@ -31,6 +32,9 @@ export default {
       return Response.redirect(edition.origin + url.pathname + url.search, 301);
     }
     const response = await handler(request, ...args);
+    if (/^\/admin(?:\/|$)/.test(url.pathname)) {
+      response.headers.append("Set-Cookie",`${exclusionCookie}=1; Path=/; Max-Age=31536000; SameSite=Lax${url.protocol === "https:" ? "; Secure" : ""}`);
+    }
     if (edition) response.headers.set("Content-Language", edition.locale);
     return response;
   },

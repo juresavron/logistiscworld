@@ -23,3 +23,9 @@ jobs:
       - run: node scripts/smoke-editions.mjs
       - run: npm run deploy:check
       - run: node scripts/smoke-editions.mjs --worker
+      - run: node scripts/package-worker-modules.mjs && node scripts/check-worker-package.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: worker-package
+          path: dist/worker-modules.json.gz
+          retention-days: 7
