@@ -30,6 +30,8 @@ const cases = [
   ['/locations', 200, 'Slovenia'],
   ['/locations/slovenia', 200, 'Slovenia'],
   ['/admin', 200, 'awaiting database setup'],
+  ['/admin/overview', 200, 'awaiting database setup'],
+  ['/admin/editions', 200, 'awaiting database setup'],
   ['/admin/companies/si-mediasped', 200, 'awaiting database setup'],
   ['/admin/submissions', 200, 'awaiting database setup'],
   ['/submit-company', 200, 'Company submissions will open soon'],
@@ -59,7 +61,7 @@ for (const [path, status, content] of cases) {
   assert.ok(!html.includes('We couldn’t load this page'), `${path}: no error boundary`);
   assert.ok(!html.includes('href="/?office='), `${path}: home links omit the market default`);
   if (path === '/') {
-    assert.ok(html.includes('<title>Freight Forwarders in Slovenia | LogisticsWorld</title>'), 'Homepage search title');
+    assert.ok(html.includes('<title>Freight Forwarders in Slovenia | Logistics Slovenia</title>'), 'Homepage search title');
     assert.ok(/<h1>Freight forwarders <em>in Slovenia\.<\/em><\/h1>/.test(html), 'Primary keyword in rendered H1');
     assert.ok(!html.includes('href="/?q='),'Navigation does not serialize empty search defaults');
     assert.ok(html.indexOf('href="/companies/mediasped"') < html.indexOf('href="/companies/abc-logistika"'), 'Mediašped is the first default result');
@@ -94,6 +96,8 @@ for (const [path, status, content] of cases) {
     assert.equal(article.mainEntityOfPage, `https://freightforwarderslovenia.eu${path}`);
     assert.ok(html.includes('Sources &amp; further reading'), 'Article includes source references');
     assert.ok(html.includes('aria-label="In this guide"'), 'Article includes a contents navigation');
+    assert.equal(article.author.name, 'Logistics Slovenia', 'Article author retains the proper brand');
+    assert.equal(article.publisher.name, 'Logistics Slovenia', 'Article publisher retains the proper brand');
   }
   if (path.startsWith('/?coverage=')) {
     assert.ok(!html.includes('>Mediašped</a>'), 'Homepage preserves the company type and coverage filters');
@@ -118,13 +122,20 @@ for (const [path, status, content] of cases) {
     assert.ok(!html.includes('Company catalog</h1>'), 'Anonymous visitors cannot read the private catalog');
   }
   if (!path.startsWith('/admin')) {
+    const visible = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '');
+    assert.ok(!/LogisticsWorld/i.test(visible), `${path}: retired public brand is absent`);
+    const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .map(([, json]) => JSON.parse(json)).flatMap(schema => schema['@graph'] ?? [schema]);
+    assert.ok(schemas.some(schema => schema['@type'] === 'Organization' && schema.name === 'Logistics Slovenia'), `${path}: organization uses the current brand`);
+    assert.ok(schemas.some(schema => schema['@type'] === 'WebSite' && schema.name === 'Logistics Slovenia'), `${path}: website uses the current brand`);
     for (const foreign of ['Adriatic Connect', 'Karst Customs', 'Alpine Cargo', 'Portline Logistics', 'Sava Distribution', 'Danube Freight', 'Rijeka Link', 'Vienna Freight Studio', 'Friuli Transport', 'Pannon Storage']) {
       assert.ok(!html.includes(foreign), `${path}: foreign provider ${foreign} is excluded`);
     }
     assert.ok(!html.includes('>Countries</a>'), `${path}: no country browsing in public navigation`);
   }
   if (status === 200) {
-    assert.ok(html.includes('content="noindex, follow"'), `${path}: working preview remains excluded from indexing`);
+    const robots = ['/admin/overview','/admin/editions'].includes(path) ? 'noindex, nofollow' : 'noindex, follow';
+    assert.ok(html.includes(`content="${robots}"`), `${path}: working preview retains its route-specific indexing restriction`);
     assert.equal((html.match(/<title>/g) || []).length, 1, `${path}: one resolved title`);
   }
   console.log(`PASS ${status} ${path}`);

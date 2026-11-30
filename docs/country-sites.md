@@ -1,8 +1,24 @@
-# Seven-domain translation release
+# Seven language domains for the Slovenian directory
 
-The same 25 Slovenian company profiles are presented in seven languages. Each edition has its own canonical origin, XML sitemap, HTML language, translated metadata, reciprocal language alternatives, and server-rendered public content. All four blog guides have a photograph, translated alternative text and article structured data with the appropriate language and image URL.
+All seven editions present the same 25 Slovenian company profiles, translated
+for buyers in different markets. They are language editions, not separate
+catalogs of German, Italian or other foreign companies. One German edition
+serves German-speaking buyers, including Germany and Austria.
 
-Sitemaps use indented URL entries with location, available modification dates, change frequency, priority and blog images. Reciprocal language alternatives remain in HTML page heads; omitting XHTML child elements from the sitemap preserves the browser's native XML tree display.
+## Deployed baseline and local changes
+
+The deployed source baseline is
+`b5eaec844c54c0c4505965f77c878b17e374dc1c` (30 November 2026), which includes
+the seven active translated domains and readable sitemaps. The earlier PR #12
+notes that called these domains pending, withheld their sitemaps, or described
+public prose as untranslated are obsolete.
+
+The current working change reconciles that release with an OnlyWorld-style
+administration workspace and the **Logistics Slovenia** display brand. Those
+new brand/admin changes are local and awaiting deployment. Do not describe
+them as published until the new deployed version is recorded and checked.
+
+The single authoritative domain registry is `src/i18n/editions.ts`.
 
 | Language | Canonical origin |
 | --- | --- |
@@ -14,83 +30,57 @@ Sitemaps use indented URL entries with location, available modification dates, c
 | Slovak | https://spedicia-slovinsko.eu |
 | Polish | https://spedycja-slowenia.eu |
 
-The existing logisticsworld.eu URLs and all www aliases redirect permanently to the equivalent canonical page. Administrator sessions and server functions retain their original origins. Preview hosts remain nonindexable.
+## Shared catalog and request handling
 
-Translations are static dictionaries under src/i18n/messages, shared by server rendering and hydration through a request-scoped provider. Company identity, addresses, contacts and service identifiers retain their source values. New or changed public copy needs updated dictionary entries and coverage verification. There is no external translation API call during a visitor request.
+Company identity, addresses, contacts, evidence, office scope and stored service
+identifiers are maintained once. Each edition continues to list providers with
+Slovenian offices. Language selection never implies a new service destination
+or a separate national company inventory.
 
-Run the existing build:node followed by scripts/smoke-editions.mjs. This checks 315 public URLs, dictionary coverage, canonical origins, hreflang, image metadata, concurrent language isolation, redirects and preview exclusions. Deployment and Search Console submission receipts must be checked separately; passing local checks does not demonstrate publication or Google indexing.
+`src/server.ts` is the Worker entry. Public requests to `logisticsworld.eu`
+and configured `www` aliases receive a permanent redirect to the equivalent
+canonical page, preserving the path and query. Administration and server
+functions retain their original origins; public redirects do not migrate
+sessions between unrelated domains.
 
-The earlier planning notes below describe the initial architecture and are superseded by this release configuration.
+The hostname allowlist selects a request-scoped edition. Server rendering and
+hydration share its settings rather than relying on a mutable global locale.
+Unknown preview hosts stay nonindexable.
 
-# Slovenia launch and future country editions
+## Translation and search presentation
 
-User direction, 11 October 2026: acquire a separate country domain, for example
-`freightforwarderslovenia.com` and `freightforwarderpoland.com`.
-These are proposed names, not checked availability or connected domains.
+The baseline corpus contains 745 keys, with a corresponding static dictionary
+for every non-English locale under `src/i18n/messages/`. It covers the public
+interface, company and source prose, guides, methodology and image alternatives.
+Company names and source facts retain their meaning. New or changed public copy
+requires dictionary updates and coverage verification. There is no external
+translation API request in the visitor path.
 
-## Architecture decision
+Each edition has its own HTML language, canonical metadata, translated social
+and article metadata, and reciprocal hreflang links. All four blog guides use
+photographs and language-appropriate structured data.
 
-Keep one repository, one application design, and one shared company catalog.
-Use a country edition configuration for the domain, country, display name,
-languages, local copy, primary service intent, and publication state. Do not fork
-one application repository per country. Administration should manage companies
-once and explicitly select which country editions each listing belongs to.
-A physical office and a country served remain separate data fields.
+With the configured persistent catalog and `PUBLIC_INDEXING_ENABLED=true`,
+each approved canonical origin serves an XML sitemap containing 45 public URLs.
+Entries include available modification dates, change frequency, priority and
+four blog images. Hreflang stays in HTML heads; the sitemap omits XHTML child
+elements so browsers retain their native XML tree display. Private, filtered
+and preview routes remain excluded from indexing.
 
-When domains have been purchased, connect approved hostnames to the Worker and
-resolve the edition on the server from an explicit hostname allowlist. Pass the
-resolved edition through the router context so SSR and hydration agree. Never
-construct canonical URLs from an arbitrary incoming Host header. Keep preview
-hosts noindex; redirect www/apex aliases to one chosen canonical origin.
+## Verification and release operations
 
-Each published edition requires:
+Run `npm run build:node` followed by `node scripts/smoke-editions.mjs`.
+The suite checks 315 public pages, translation corpus coverage, canonical
+origins, hreflang, photograph metadata, concurrent language isolation,
+legacy/alias redirects and preview exclusions. The Workers artifact can be
+checked with `node scripts/smoke-editions.mjs --worker` after a Workers build.
 
-- A local homepage and useful, country-specific company/service content.
-- Country-scoped default discovery, listings, and internal links.
-- Its own canonical origin, sitemap, robots policy, and Search Console property.
-- Self-canonicals for genuinely distinct pages. Redirect or canonicalize true
-  duplicates; do not canonicalize the whole network to the Slovenia homepage.
-- Hreflang only for real equivalent language/region pages, with reciprocal links.
-- Shared company identity but accurate local offices, contacts, and service
-  coverage. Poland requires a catalog-country schema extension and real local
-  records; it is not presently part of the supported five-country catalog.
+These checks use a controlled database boundary. They do not prove current DNS,
+certificate health, Google indexing, demand or a new deployment. Verify the
+actual domains and record the deployed version after publishing local changes.
+Keep the existing 16 custom-domain routes, Supabase bindings and analytics
+dataset intact.
 
-The domain is an entry point, not a ranking guarantee. Each country needs
-original, useful information. Do not publish near-identical country sites by
-changing country words alone.
-
-## Current implementation
-
-Launch is strictly Slovenia-only, per the user's clarification on 11 October.
-No country browsing or office-country selector appears on the public website.
-`src/data/slovenia.ts` scopes discovery, profiles, recommendations and comparison
-to companies with a Slovenian office. Search forces the Slovenian scope even
-when an old URL requests another office country. International destinations
-remain service-coverage data, not a way to browse foreign providers.
-
-Old `/locations` and `/locations/slovenia` links redirect to `/companies`.
-Other country pages and foreign-only company profiles return 404. Foreign
-fixtures are retained only for demo admin and generic domain tests. Future
-country editions are a separate launch decision; they do not add a country
-switcher to this website.
-
-The Worker still uses its preview domain. No purchased domains, hostname
-routing, Poland edition, production database, or automatic Git deployment are
-configured. See `design-research.md` for the current visual direction.
-
-## Design references
-
-- Clutch: https://clutch.co/logistics/supply-chain-management
-  — structured provider information and clear profile actions.
-- Freightnet: https://www.freightnet.com/directory/p1/cSI/s99.htm
-  — country/service discovery and direct provider contact.
-- Sortlist: https://www.sortlist.com/
-  — service discovery as the main entry point.
-
-Pages reviewed for content and interaction structure, not audited pixel by pixel.
-The new design is an original navy/blue/white directory layout. It replaces the
-large decorative globe and pushes search and comparable listings earlier.
-No ratings, endorsements, customer counts, or real company logos are invented.
-
-Google reference:
-https://developers.google.com/search/docs/appearance/ranking-systems-guide
+See [deployment](cloudflare-deployment.md), [administration](admin-panel.md),
+and [referral evidence](mediasped-referrals.md). Dated early country-expansion
+plans are historical; this release requires no foreign-company catalog.

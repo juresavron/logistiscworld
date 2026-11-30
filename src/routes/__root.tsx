@@ -22,7 +22,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "LogisticsWorld — find your logistics partner" },
+      { title: "Logistics Slovenia — find your logistics partner" },
       {
         name: "description",
         content:
@@ -64,7 +64,7 @@ function Root() {
     <EditionContext.Provider value={{ edition, messages }}><html lang={edition.locale}>
       <head>
         <HeadContent />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@graph": [{ "@type": "Organization", "@id": `${siteOrigin}/#organization`, name: "LogisticsWorld", url: siteOrigin }, { "@type": "WebSite", "@id": `${siteOrigin}/#website`, name: "LogisticsWorld", url: siteOrigin, inLanguage: edition.locale, publisher: { "@id": `${siteOrigin}/#organization` } }] }) }}/>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@graph": [{ "@type": "Organization", "@id": `${siteOrigin}/#organization`, name: "Logistics Slovenia", url: siteOrigin }, { "@type": "WebSite", "@id": `${siteOrigin}/#website`, name: "Logistics Slovenia", url: siteOrigin, inLanguage: edition.locale, publisher: { "@id": `${siteOrigin}/#organization` } }] }) }}/>
       </head>
       <body>
         <a className="skip-link" href="#main-content">

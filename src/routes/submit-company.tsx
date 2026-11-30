@@ -131,7 +131,7 @@ function Page() {
               </label>
               <label className="submission-consent">
                 <input name="consent" type="checkbox" required />
-                <span>I am authorized to submit these company details. LogisticsWorld may store them and use my email to review this request. My email will not be published.</span>
+                <span>I am authorized to submit these company details. Logistics Slovenia may store them and use my email to review this request. My email will not be published.</span>
               </label>
               {error && (
                 <p role="alert" className="field-error">

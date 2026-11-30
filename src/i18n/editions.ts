@@ -20,13 +20,13 @@ export const defaultSettings: EditionSettings = { edition: editions[0], messages
 export function textKey(value: string) { return value.replace(/\s+/g, " ").trim(); }
 export function translate(value: string, messages: Messages): string {
   const key = textKey(value);
-  const translated = messages[key];
-  if (translated) return value.replace(/\S[\s\S]*\S|\S/, translated);
+  const translated = Object.hasOwn(messages, key) ? messages[key] : undefined;
+  if (translated) return value.replace(/\S[\s\S]*\S|\S/, () => translated);
   // Joined service/country labels keep their literal, stable form values.
   for (const separator of [" · ", ", "]) {
     if (key.includes(separator)) {
       const parts = key.split(separator);
-      if (parts.every(part => messages[part])) return parts.map(part => messages[part]).join(separator);
+      if (parts.every(part => Object.hasOwn(messages, part) && messages[part])) return parts.map(part => messages[part]).join(separator);
     }
   }
   return value;

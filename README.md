@@ -1,72 +1,127 @@
-# LogisticsWorld
+# Logistics Slovenia
 
-A Slovenia-focused directory for finding and directly contacting logistics companies. Built with React, TypeScript, TanStack Start, and Tailwind, using OnlyWorld as the architecture reference.
+A directory for finding and directly contacting Slovenian logistics companies.
+Built with React, TypeScript, TanStack Start, Tailwind and Cloudflare Workers,
+with one shared Supabase catalog.
 
-## Current milestone
+## Current release and pending changes
 
-Live demo: https://logisticsworld.worldfans.workers.dev/
+The deployed seven-language baseline is source commit
+`b5eaec844c54c0c4505965f77c878b17e374dc1c` (30 November 2026). It presents
+25 sourced companies on seven active language domains. The canonical English
+site is https://freightforwarderslovenia.eu; public URLs on
+`logisticsworld.eu` redirect permanently to their English equivalents.
 
-Custom domain: https://logisticsworld.eu/ (including `www`).
+This working change reconciles the earlier PR #12 administration work with that
+release. **Logistics Slovenia** is the proposed display brand in this change,
+and the OnlyWorld-style administration overview and edition inventory are local
+changes awaiting validation and deployment. Their presence in source does not
+mean the new brand or administration screens have been published. Worker,
+repository, database and analytics identifiers retain their existing names.
 
-The directory is deployed to Cloudflare Workers with 25 real company listings. Source notes distinguish owner-supplied details from official website checks (12 October 2026). The independent Supabase project is initialized and connected to the live public catalog. The administrator sign-in page is protected; the first administrator Auth account and membership remain to be created. Without database runtime settings, the application serves the sourced static preview and administration stays locked. See `docs/persistent-catalog.md`.
+The existing independent Supabase project supplies the public catalog.
+Without database runtime settings, local development uses the sourced static
+preview and administration remains locked. The first administrator Auth account,
+membership and hosted editing/review verification remain separate activation
+items; see [persistent catalog](docs/persistent-catalog.md).
 
-- Slovenia-only homepage with service discovery.
-- Searchable directory with URL-based filters, sorting, and pagination.
-- Company profiles with addresses, branch contacts, source notes and direct website/email/phone links.
-- Mediašped appears first in default matching results; explicit alphabetical sorting is preserved.
-- Service landing pages, including rail freight. Comparison has been removed.
-- Blog at `/blog`, with topic filters, four shipping guides, article pages, source links, related reading and a homepage preview. Articles use the custom domain for canonical and social metadata.
-- Search landing pages for Koper, Ljubljana and customs clearance in Koper, local sea-freight guidance, clean directory URLs and a publication-backed XML sitemap. Public indexing is limited to the production domain; previews and private/filter routes stay noindex. See `docs/seo-strategy.md`.
-- Labelled Mediašped featured placements, an enriched company profile and source-tagged quote handoffs to Mediašped's own form. Aggregate referral metrics and the remaining CRM attribution gap are described in `docs/mediasped-referrals.md`.
-- Authenticated shared catalog and company editor, with private drafts, administrator publication, revision checks and archival. Activation uses the independent Logisticsworld project.
-- Private company submissions with reference receipts, duplicate-safe retries, database quotas and an authenticated review inbox at `/admin/submissions`. Review status never publishes a company; no messages are sent.
+## Public workflow
 
-The sourced static catalog and database seed originate in `src/data/slovenian-companies.ts`; fictional fixtures remain only for tests. Once configured, the database is authoritative for all public listings. Drafts stay private until an administrator publishes them. No ratings, traffic, or verification claims are invented.
+- Search and filter companies by services, offices, coverage and capabilities,
+  with URL state, sorting and pagination.
+- View company profiles, branch contacts, source notes and direct website,
+  email and telephone links.
+- Discover service and city pages for Koper, Ljubljana and customs in Koper.
+- Read four illustrated shipping guides with sources and related articles.
+- Follow labelled Mediašped promotional placements to its own quotation form.
+  Default placement does not override explicit alphabetical sorting.
+- Submit a private company request with a reference receipt and duplicate-safe
+  retries. Editorial review does not publish a listing automatically.
+
+Company identity, addresses, contacts, evidence and stored service identifiers
+are maintained once. Drafts remain private until publication. No reviews,
+traffic figures or quality rankings are invented.
+
+## Seven language editions
+
+English, German, Italian, Hungarian, Czech, Slovak and Polish editions all show
+the same Slovenian providers. The authoritative domain registry is
+`src/i18n/editions.ts`; see [language editions](docs/country-sites.md) for the map.
+
+The deployed baseline includes a 745-key translation corpus per non-English
+locale, covering interface and public prose, photographs and alternative text,
+per-domain metadata, reciprocal hreflang and 45 sitemap URLs per language.
+Company names, addresses, contact details and source facts retain their meaning.
+Unknown preview hosts, administration and filtered/private routes remain
+nonindexable.
+
+Public URLs on the old English domain and `www` aliases redirect page by page.
+Administration and server-function requests retain their original origins so
+existing sessions are not moved by public redirects.
 
 ## Run locally
 
-Requires Node.js 22.12+.
+Requires Node.js 22.12+; CI uses Node.js 22.23.4.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open `http://localhost:4173`. The development server binds to all interfaces; use a trusted development environment.
+The development server binds to all interfaces on port 4173. Use a trusted
+development environment.
 
 ```sh
 npm run check
-npm run smoke
+npm run smoke:database
+node scripts/smoke.mjs
+node scripts/smoke-editions.mjs
+npm run deploy:check
+node scripts/smoke-editions.mjs --worker
 ```
 
-`check` runs TypeScript, behavior tests, and the client/server production build. `smoke` builds a separate Node test bundle, then checks rendered routes directly through its server handler without opening a listening server. Hosted authenticated browser QA remains pending database activation.
+`check` runs type generation, TypeScript, behavior and database tests, and the
+Workers build. `smoke:database` builds a separate Node bundle and exercises
+authenticated/catalog workflows against an emulated Supabase boundary. The
+following smoke scripts reuse that bundle. `deploy:check` rebuilds the Workers
+artifact for a dry run. Build commands share `dist` and must run sequentially.
+Local checks do not establish hosted administrator activation or publication.
 
-## Cloudflare deployment
+## Administration in this change
 
-Cloudflare Workers configuration is included. See [deployment setup](docs/cloudflare-deployment.md) for GitHub integration and first deployment. To validate the Workers bundle without publishing, run `npm run deploy:check`. To build and publish from an authenticated CLI, run `npm run deploy`.
+The local panel adapts OnlyWorld's grouped navigation, site context and overview
+to the shared Slovenian catalog. It adds `/admin/overview` and
+`/admin/editions` alongside the catalog/editor and private submission inbox.
+The panel remains English. Edition selection describes context; it does not
+create separate inventories or limit a company edit to one language.
+See [administration](docs/admin-panel.md).
 
-The first demo was published through the Cloudflare API on 11 October 2026. GitHub automatic deployments are not yet connected. The connector asset-upload endpoint rejected authentication, so this demo packages JS/CSS as Worker text modules; normal Wrangler deployments use native static assets.
+## Deployment and operations
 
-## Design and architecture
+The Worker is `logisticsworld`, with entry `src/server.ts`. The 16 configured
+custom-domain routes, existing runtime bindings and referral analytics must be
+preserved. See [deployment](docs/cloudflare-deployment.md).
 
-The current design uses charcoal, white and yellow accents, wide responsive layouts, structured company information and prominent search. Research references include Clutch, Freightnet, Freightos, and Cargo Directory World.
+The current development environment has no authenticated native Cloudflare CLI
+session. Deployment needs authorized account access provided through secure
+environment settings. No token belongs in chat, source files or command text.
+The new brand/admin release has not been deployed by the current local work.
 
-- [Design research and decisions](docs/design-research.md)
-- [Product and page layouts](docs/product-and-layouts.md)
-- [Data model and application architecture](docs/architecture.md)
-- [Build milestones and acceptance criteria](docs/build-plan.md)
-- [Primary and supporting SEO keywords](docs/keyword-map.md)
+Search Console submission and indexing-request receipts are documented in
+[launch verification](docs/launch-verification.md). They do not demonstrate
+current indexing, ranking or traffic. Mediašped/SavSale submission attribution
+has separate [referral evidence](docs/mediasped-referrals.md); submitted enquiries
+and won revenue remain different measures.
 
-The original `docs/wireframes.html` is a superseded planning artifact. The application in `src/` is the current implementation.
+## Content and architecture
 
-## Next milestone
+Published guides live in `src/data/blog.ts`; illustrations are mapped in
+`src/data/blog-images.ts`. Company seed data originates in
+`src/data/slovenian-companies.ts`. Update the translation corpus and each
+locale dictionary when public copy changes, then run edition coverage checks.
 
-The independent Supabase project and 25-company catalog are initialized. Private company intake and its review inbox are implemented; see [company submissions](docs/company-submissions.md). Complete the first administrator account and verify hosted editing/review. The public SEO release enables indexable canonical production pages and a live sitemap; see [SEO launch controls](docs/seo-strategy.md). Google Search Console verification/submission and Mediašped-to-SavSale conversion attribution remain separate work.
-
-English, a single domain, administrator-managed listings, no visitor login, and no public reviews are working defaults. Commercial pricing remains open. Quote booking and intermediary messaging are outside the agreed direct-contact scope.
-
-## Blog content
-
-Published articles live in `src/data/blog.ts`, newest first. Add a `BlogPost` with a unique URL slug, summary, topic, publication date, takeaway, sections with unique anchor IDs, and primary-source links. Article pages, the blog listing, related reading and homepage previews use this catalog. New content is published with an application deployment; the company editor does not manage articles.
-
-The domain is `logisticsworld.eu`. Indexing is enabled only for approved public production routes. Admin, submissions, filtered search and preview hosts remain excluded.
+Design and earlier planning references remain under `docs/`. Dated planning
+documents describe their historical scope; current source and release receipts
+take precedence over obsolete single-domain or untranslated-content notes.
+Commercial pricing, shipment booking, intermediary messaging and public reviews
+remain outside the implemented direct-contact workflow.

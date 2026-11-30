@@ -20,10 +20,15 @@ globalThis.fetch = async (input, init) => {
   }
   throw Error('Unexpected database request: '+url);
 };
-fs.mkdirSync('work/edition-audit',{recursive:true});
+fs.mkdirSync('.output/edition-audit',{recursive:true});
 const results=[];
 try {
   for (const edition of editions) {
+    if (edition.locale !== 'en') {
+      const messages=JSON.parse(fs.readFileSync(`src/i18n/messages/${edition.locale}.json`,'utf8'));
+      const corpus=JSON.parse(fs.readFileSync('src/i18n/corpus.json','utf8'));
+      for(const key of corpus) assert.ok(Object.hasOwn(messages,key) && typeof messages[key]==='string' && messages[key].trim(),`${edition.locale}: missing translation for ${key}`);
+    }
     const map=await server.fetch(new Request(edition.origin+'/sitemap.xml'));
     assert.equal(map.status,200);
     const xml=await map.text();
@@ -45,20 +50,23 @@ try {
       assert.equal((html.match(/<title>/g)||[]).length,1,url+': one title');
       assert.ok(html.includes('<main id="main-content">'),url+': public page rendered without the root error boundary');
       assert.equal(response.headers.get('Content-Language'),edition.locale);
-      if (edition.locale !== 'en') {
-        const messages=JSON.parse(fs.readFileSync(`src/i18n/messages/${edition.locale}.json`,'utf8'));
-        const corpus=JSON.parse(fs.readFileSync('src/i18n/corpus.json','utf8'));
-        for(const key of corpus) assert.ok(typeof messages[key]==='string' && messages[key].trim(),`${edition.locale}: missing translation for ${key}`);
-      }
-      if (edition.locale !== 'en' && new URL(url).pathname !== '/companies/mediasped') assert.ok(!html.includes('<title>Freight Forwarders in Slovenia | LogisticsWorld</title>'),url+': translated title');
+      const visible=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,'');
+      assert.ok(!/LogisticsWorld/i.test(visible),url+': retired brand is absent from rendered public content');
+      const schemas=[...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(([,json])=>JSON.parse(json)).flatMap(schema=>schema['@graph']??[schema]);
+      assert.ok(schemas.some(schema=>schema['@type']==='Organization' && schema.name==='Logistics Slovenia'),url+': proper organization brand');
+      assert.ok(schemas.some(schema=>schema['@type']==='WebSite' && schema.name==='Logistics Slovenia'),url+': proper website brand');
+      assert.ok(/LOGISTICS\s*SLOVENIA/i.test(visible.replace(/<[^>]+>/g,'')),url+': proper public wordmark');
+      if (edition.locale !== 'en' && new URL(url).pathname !== '/companies/mediasped') assert.ok(!html.includes('<title>Freight Forwarders in Slovenia | Logistics Slovenia</title>'),url+': translated title');
       if (new URL(url).pathname.startsWith('/blog/')) {
         const schema=[...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(match=>JSON.parse(match[1])).find(value=>value['@type']==='BlogPosting');
         assert.equal(schema.inLanguage,edition.locale);
+        assert.equal(schema.author.name,'Logistics Slovenia');
+        assert.equal(schema.publisher.name,'Logistics Slovenia');
         assert.equal(schema.mainEntityOfPage,url);
         assert.equal(new URL(schema.image).origin,edition.origin);
         assert.ok(html.includes('<img src="/assets/blog-')||html.includes('<img src="/assets/koper-'),url+': photograph');
       }
-      fs.writeFileSync(`work/edition-audit/${edition.locale}-${index}.html`,html);
+      fs.writeFileSync(`.output/edition-audit/${edition.locale}-${index}.html`,html);
       results.push({locale:edition.locale,url,status:response.status});
     }
     console.log(`PASS ${edition.locale}: 45 indexable pages, four illustrated blogs, canonical URLs and hreflang`);
@@ -76,6 +84,6 @@ try {
   }
   const preview=await server.fetch(new Request('https://unapproved.example/'));
   assert.ok((await preview.text()).includes('noindex, follow'));
-  fs.writeFileSync('work/edition-audit/results.json',JSON.stringify(results,null,2));
+  fs.writeFileSync('.output/edition-audit/results.json',JSON.stringify(results,null,2));
   console.log(`PASS ${results.length} public pages; concurrent language isolation, aliases and preview exclusions`);
 } finally {globalThis.fetch=originalFetch;delete process.env.CATALOG_SUPABASE_URL;delete process.env.CATALOG_SUPABASE_PUBLISHABLE_KEY;delete process.env.PUBLIC_INDEXING_ENABLED;}

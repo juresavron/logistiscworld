@@ -340,7 +340,7 @@
   .country-site { --page-gutter: 16px; }
   .edition-utility { padding: 9px 16px; font-size: 10px; gap: 8px; }
   .edition-utility > span:first-child { font-size: 0; }
-  .edition-utility > span:first-child::after { content: "Slovenia edition"; font-size: 10px; }
+  .edition-utility > span:first-child::after { content: attr(data-edition-label); font-size: 10px; }
   .edition-utility .utility-slash { display: none; }
   .directory-wordmark { gap: 8px; }
   .directory-wordmark > span:last-child { font-size: 16px; letter-spacing: -.6px; }

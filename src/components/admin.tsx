@@ -1,5 +1,5 @@
 import { emptySearch } from "../domain/search";
-import { Link, useRouter } from "@tanstack/react-router";
+import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import {
   ArrowUpRight,
   Building2,
@@ -8,16 +8,27 @@ import {
   Plus,
   Search,
   Inbox,
+  Globe,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ChevronRight,
+  LogOut,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DirectoryBrand } from "./layout";
 import { signIn, signOut } from "../server/admin";
 import type { AdminSession, CatalogEntry } from "../domain/catalog";
 import { countryName } from "../domain/company";
+import { EditionContext } from "../i18n/context";
+import { defaultSettings, editions } from "../i18n/editions";
 
 import { Monogram } from "./ui";
 
 export function AdminLogin({ configured }: { configured: boolean }) {
+  return <EditionContext.Provider value={defaultSettings}><AdminLoginForm configured={configured}/></EditionContext.Provider>;
+}
+function AdminLoginForm({ configured }: { configured: boolean }) {
   const router = useRouter();
   const [error, setError] = useState(""), [busy, setBusy] = useState(false);
   return <main className="admin-signin" id="main-content">
@@ -43,52 +54,78 @@ export function AdminLogin({ configured }: { configured: boolean }) {
 export function AdminLayout({ children, user }: { children: React.ReactNode; user: NonNullable<AdminSession["user"]> }) {
   const router = useRouter();
   const [error, setError] = useState("");
+  const path = useRouterState({ select: state => state.location.pathname });
+  const [collapsed, setCollapsed] = useState(false), [mobileOpen, setMobileOpen] = useState(false);
+  const [selectedOrigin, setSelectedOrigin] = useState("all");
+  const mobileToggle = useRef<HTMLButtonElement>(null);
+  const preferenceKey = "logistics-slovenia:admin-edition";
+  const languageNames = { en: "English", de: "German", it: "Italian", hu: "Hungarian", cs: "Czech", sk: "Slovak", pl: "Polish" };
+  const selectedEdition = editions.find(edition => edition.origin === selectedOrigin);
+  const pageTitle = path === "/admin/overview" ? "Overview" : path === "/admin/editions" ? "Language editions"
+    : path === "/admin/submissions" ? "Company submissions" : path.startsWith("/admin/companies/") ? "Company editor" : "Company catalog";
+  useEffect(() => { setMobileOpen(false); }, [path]);
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(preferenceKey);
+      if (saved && editions.some(edition => edition.origin === saved)) setSelectedOrigin(saved);
+    } catch { /* Selection is a convenience, not authorization or saved catalog state. */ }
+  }, []);
+  const changeEdition = (value: string) => {
+    if (value !== "all" && !editions.some(edition => edition.origin === value)) return;
+    setSelectedOrigin(value);
+    try { sessionStorage.setItem(preferenceKey, value); } catch { /* Private browsing may reject preferences. */ }
+  };
   return (
-    <div className="admin-shell">
+    <EditionContext.Provider value={defaultSettings}><div lang="en" className={`admin-shell${collapsed ? " admin-shell--collapsed" : ""}`}>
       <aside className="admin-sidebar">
         <DirectoryBrand />
-        <span className="workspace-label">Slovenia workspace</span>
-        <nav aria-label="Admin navigation">
-          <Link to="/admin" activeOptions={{ exact: true }}>
-            <LayoutGrid size={18} />
-            Company catalog
-          </Link>
-          <Link to="/admin/submissions" search={{ status: "pending", page: 1 }}><Inbox size={18} />Company submissions</Link>
-          <Link to="/admin/companies/$id" params={{ id: "new" }}>
-            <Plus size={18} />
-            Add company
-          </Link>
-          <Link to="/methodology">
-            <CircleHelp size={18} />
-            Publishing approach
-          </Link>
+        <span className="workspace-label">Slovenia · Admin panel</span>
+        <nav id="admin-navigation" aria-label="Admin navigation" data-open={mobileOpen} onClick={() => setMobileOpen(false)} onKeyDown={event => {
+          if (event.key === "Escape") { setMobileOpen(false); mobileToggle.current?.focus(); }
+        }}>
+          <div className="admin-nav-group"><span className="admin-nav-label">Workspace</span>
+            <Link to="/admin/overview" aria-label="Overview" title="Overview"><LayoutGrid size={18}/><span className="admin-nav-text">Overview</span></Link>
+          </div>
+          <div className="admin-nav-group"><span className="admin-nav-label">Operations</span>
+            <Link to="/admin/submissions" search={{ status: "pending", page: 1 }} aria-label="Company submissions" title="Company submissions"><Inbox size={18}/><span className="admin-nav-text">Company submissions</span></Link>
+          </div>
+          <div className="admin-nav-group"><span className="admin-nav-label">Content</span>
+            <Link to="/admin" activeOptions={{ exact: true }} aria-label="Company catalog" title="Company catalog"><Building2 size={18}/><span className="admin-nav-text">Company catalog</span></Link>
+            <Link to="/admin/companies/$id" params={{ id: "new" }} aria-label="Add company" title="Add company"><Plus size={18}/><span className="admin-nav-text">Add company</span></Link>
+          </div>
+          <div className="admin-nav-group"><span className="admin-nav-label">Site tools</span>
+            <Link to="/admin/editions" aria-label="Language editions" title="Language editions"><Globe size={18}/><span className="admin-nav-text">Language editions</span></Link>
+            <Link to="/methodology" aria-label="Publishing approach" title="Publishing approach"><CircleHelp size={18}/><span className="admin-nav-text">Publishing approach</span></Link>
+          </div>
         </nav>
         <div className="admin-sidebar-bottom">
-          <span className="sample-label">EDITOR WORKSPACE</span>
-          <p>
-            Drafts are shared with your editing team.
-          </p>
-          <Link to="/" search={emptySearch}>
-            View directory <ArrowUpRight size={15} />
-          </Link>
+          <span className="sample-label">{user.role === "administrator" ? "ADMINISTRATOR" : "EDITOR"}</span>
+          <p className="admin-account-email">{user.email}</p>
+          <Link to="/" search={emptySearch} aria-label="View public directory" title="View public directory"><ArrowUpRight size={15}/><span className="admin-nav-text">View public directory</span></Link>
         </div>
       </aside>
       <div className="admin-main">
         <div className="admin-topbar">
-          <span>
-            <Building2 size={16} />
-            Company management
-          </span>
-          <button className="text-link" onClick={async () => { try { await signOut(); await router.invalidate(); } catch { setError("Could not sign out. Please retry."); } }}>Sign out</button>
+          <button className="icon-button admin-sidebar-toggle" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => setCollapsed(!collapsed)}>{collapsed ? <PanelLeftOpen size={18}/> : <PanelLeftClose size={18}/>}</button>
+          <button ref={mobileToggle} className="icon-button admin-mobile-nav-toggle" aria-label={mobileOpen ? "Close admin navigation" : "Open admin navigation"} aria-expanded={mobileOpen} aria-controls="admin-navigation" onClick={() => setMobileOpen(!mobileOpen)}><Menu size={19}/></button>
+          <nav className="admin-breadcrumb" aria-label="Admin breadcrumbs"><Link to="/admin/overview">Admin</Link><ChevronRight size={14}/><span aria-current="page">{pageTitle}</span></nav>
+          <label className="admin-edition-picker"><Globe size={15}/><select aria-label="Edition context" value={selectedOrigin} onChange={event => changeEdition(event.target.value)}>
+            <option value="all">All editions · Shared catalog</option>
+            {editions.map(edition => <option key={edition.origin} value={edition.origin}>{languageNames[edition.locale]} — {new URL(edition.origin).hostname}</option>)}
+          </select></label>
+          <button className="text-link admin-signout" aria-label="Sign out" onClick={async () => { try { await signOut(); await router.invalidate(); } catch { setError("Could not sign out. Please retry."); } }}><LogOut size={15}/><span>Sign out</span></button>
         </div>
         <div className="admin-demo-note">
-          {user.email} · {user.role === "administrator" ? "Administrator" : "Editor"}. Draft changes become public only after publication. {error && <span role="alert">{error}</span>}
+          <strong>{selectedEdition ? `${languageNames[selectedEdition.locale]} · ${new URL(selectedEdition.origin).hostname}` : "Shared Slovenian catalog"}</strong>
+          <span> Company edits apply across editions. Draft changes become public only after publication.</span>
+          {selectedEdition && <span> The selected edition uses the shared catalog; this selector does not check domain health.</span>}
+          {error && <span role="alert">{error}</span>}
         </div>
         <main id="main-content" className="admin-content">
           {children}
         </main>
       </div>
-    </div>
+    </div></EditionContext.Provider>
   );
 }
 export function AdminCatalog({ entries }: { entries: CatalogEntry[] }) {
