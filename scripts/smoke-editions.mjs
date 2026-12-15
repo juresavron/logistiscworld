@@ -51,6 +51,11 @@ try {
       assert.ok((/<main\b[^>]*\bid="main-content"/.test(html)),url+': public page rendered without the root error boundary');
       assert.equal(response.headers.get('Content-Language'),edition.locale);
       const visible=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,'');
+      if (new URL(url).pathname === '/services' && (edition.locale === 'sk' || edition.locale === 'hu')) {
+        const heading = edition.locale === 'sk' ? 'Špedícia a logistické služby v Slovinsku' : 'Szállítmányozás és logisztika Szlovéniában';
+        assert.ok(html.includes(`<title>${heading} | Freight Slovenia</title>`), url + ': localized services title');
+        assert.ok(visible.includes(`<h1>${heading}</h1>`), url + ': localized services heading');
+      }
       assert.ok(!/LogisticsWorld|Logistics\s+Slovenia/i.test(visible),url+': retired brand is absent from rendered public content');
       const schemas=[...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(([,json])=>JSON.parse(json)).flatMap(schema=>schema['@graph']??[schema]);
       assert.ok(schemas.some(schema=>schema['@type']==='Organization' && schema.name==='Freight Slovenia'),url+': proper organization brand');
