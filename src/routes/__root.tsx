@@ -9,7 +9,6 @@ import {
   Link,
 } from "@tanstack/react-router";
 import analyticsStylesheet from "../analytics.css?url";
-import favicon from "../assets/freight-slovenia.svg?url";
 import stylesheet from "../styles.css?url";
 import countryStylesheet from "../country-site.css?url";
 import adminStylesheet from "../admin-site.css?url";
@@ -34,7 +33,7 @@ export const Route = createRootRoute({
       { name: "robots", content: robotsDirective(loaderData?.indexingEnabled ?? false, matches.at(-1)?.pathname ?? "/", matches.at(-1)?.search ?? {}, matches.every(match => match.status === "success")) },
       { name: "theme-color", content: "#1b2a32" },
     ],
-    links: [{ rel: "stylesheet", href: analyticsStylesheet }, { rel: "icon", type: "image/svg+xml", href: favicon }, { rel: "stylesheet", href: stylesheet }, { rel: "stylesheet", href: countryStylesheet }, { rel: "stylesheet", href: adminStylesheet }, { rel: "stylesheet", href: blogStylesheet }, { rel: "stylesheet", href: featuredStylesheet }],
+    links: [{ rel: "stylesheet", href: analyticsStylesheet }, { rel: "icon", type: "image/png", sizes: "96x96", href: "/favicon.png" }, { rel: "stylesheet", href: stylesheet }, { rel: "stylesheet", href: countryStylesheet }, { rel: "stylesheet", href: adminStylesheet }, { rel: "stylesheet", href: blogStylesheet }, { rel: "stylesheet", href: featuredStylesheet }],
   }),
   component: Root,
   notFoundComponent: () => (
