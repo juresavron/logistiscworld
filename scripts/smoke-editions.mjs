@@ -76,6 +76,9 @@ try {
       assert.ok(schemas.some(schema=>schema['@type']==='WebSite' && schema.name==='Freight Slovenia'),url+': proper website brand');
       assert.ok(/FREIGHT\s*SLOVENIA/i.test(visible.replace(/<[^>]+>/g,'')),url+': proper public wordmark');
       if (edition.locale !== 'en' && new URL(url).pathname !== '/companies/mediasped') assert.ok(!html.includes('<title>Freight Forwarders in Slovenia | Freight Slovenia</title>'),url+': translated title');
+      if (['/locations/koper', '/blog/shipping-through-koper', '/blog/container-shipping-china-to-koper'].includes(new URL(url).pathname)) {
+        for (const path of Object.keys(comparisons)) assert.ok(visible.includes('href="' + path + '"'), url + ': links to ' + path);
+      }
       if (new URL(url).pathname.startsWith('/blog/')) {
         const schema=[...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(match=>JSON.parse(match[1])).find(value=>value['@type']==='BlogPosting');
         assert.equal(schema.inLanguage,edition.locale);
