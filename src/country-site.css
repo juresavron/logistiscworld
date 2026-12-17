@@ -557,3 +557,18 @@
 .country-site .submission-layout > *, .country-site .submission-layout .steps li > div { min-width: 0; }
 .country-site .form-panel .button { max-width: 100%; white-space: normal; line-height: 1.5; text-align: center; }
 .footer-links > a { max-width: 100%; overflow-wrap: anywhere; }
+
+.koper-comparison-list {
+  list-style: none;
+  padding: 0;
+}
+.koper-comparison-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1rem;
+}
+.koper-comparison-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+}

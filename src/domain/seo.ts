@@ -1,3 +1,4 @@
+import { koperComparisonPaths } from "../data/koper-comparisons";
 import { serviceIds } from "./company";
 import { defaultSettings, editions, translate, type EditionSettings } from "../i18n/editions";
 export const siteOrigin = editions[0].origin;
@@ -27,7 +28,7 @@ export const homeDescription =
   "Compare freight forwarders and logistics companies in Slovenia. Find Koper and Ljubljana offices, sea freight, customs services and direct company contacts.";
 
 export function indexablePath(path: string) {
-  return ["/", "/companies", "/services", "/locations", "/methodology", "/blog", "/locations/koper", "/locations/ljubljana", "/services/customs/koper"].includes(path)
+  return ["/", "/companies", "/services", "/locations", "/methodology", "/blog", "/locations/koper", "/locations/ljubljana", "/services/customs/koper", ...koperComparisonPaths].includes(path)
     || /^\/(companies|blog)\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path)
     || serviceIds.some(service => path === `/services/${service}`);
 }

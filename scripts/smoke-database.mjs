@@ -108,7 +108,7 @@ try {
   const sitemap=await page('/sitemap.xml');
   assert.equal(sitemap.response.status,200);assert.ok(sitemap.response.headers.get('content-type').startsWith('application/xml'));
   const sitemapUrls=[...sitemap.html.matchAll(/<loc>(.*?)<\/loc>/g)].map(match=>match[1]);
-  assert.equal(sitemapUrls.length,53,'Sitemap contains only the curated public pages and published profiles');
+  assert.equal(sitemapUrls.length,55,'Sitemap contains only the curated public pages and published profiles');
   assert.ok(!sitemap.html.includes('/admin'));assert.ok(!sitemap.html.includes('/submit-company'));assert.ok(sitemapUrls.every(url=>!url.includes('?')));
   assert.equal(new Set(sitemapUrls).size,sitemapUrls.length,'Canonical sitemap URLs are unique');
   for(const url of sitemapUrls) { const loaded=await page(new URL(url).pathname);assert.equal(loaded.response.status,200,url);assert.ok(loaded.html.includes('content="index, follow"'),url+' is indexable'); }

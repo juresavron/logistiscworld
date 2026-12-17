@@ -3,6 +3,7 @@ import { z } from "zod";
 import { databaseConfig, databaseRequest, runtimeValue } from "./database";
 import { blogImage } from "../data/blog-images";
 import { blogPosts } from "../data/blog";
+import { koperComparisons } from "../data/koper-comparisons";
 import { locations } from "../data/locations";
 import { serviceIds } from "../domain/company";
 import { officeMatchesCity } from "../domain/search";
@@ -33,6 +34,9 @@ export async function sitemapResponse(request: Request) {
     for (const service of serviceIds) if (records.some(company => company.services.includes(service))) urls.push({ path: `/services/${service}` });
     for (const location of locations) if (records.some(company => company.offices.some(office => officeMatchesCity(office, location.name)))) urls.push({ path: `/locations/${location.slug}` });
     if (records.some(company => company.services.includes("customs") && company.offices.some(office => office.country === "SI" && office.city.toLowerCase() === "koper"))) urls.push({ path: "/services/customs/koper" });
+    for (const comparison of [koperComparisons.lcl, koperComparisons.inland]) {
+      if (records.some(company => comparison.providers.some(provider => provider.slug === company.slug))) urls.push({ path: comparison.path });
+    }
     for (const company of records) urls.push({ path: `/companies/${company.slug}`, modified: company.published_at });
     for (const post of blogPosts) urls.push({ path: `/blog/${post.slug}`, modified: `${post.publishedAt}T00:00:00+01:00` });
     // Language alternatives remain in every page's HTML head. Keeping XHTML

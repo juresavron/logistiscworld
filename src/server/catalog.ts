@@ -1,3 +1,4 @@
+import type { KoperComparison } from "../data/koper-comparisons";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { databaseConfig, databaseRequest } from "./database";
@@ -23,3 +24,8 @@ export const getCompany = createServerFn({ method: "GET" }).validator(z.string()
   const rows = await databaseRequest<{ payload: unknown }[]>(config, `/rest/v1/company_publications?select=payload&slug=eq.${encodeURIComponent(data)}&limit=1`);
   return rows.length ? companySchema.parse(rows[0].payload) : null;
 });
+
+export async function getKoperComparisonCompanies(comparison: KoperComparison) {
+  const results = await Promise.all(comparison.providers.map(({ slug }) => getCompany({ data: slug })));
+  return results.flatMap(company => company ? [company] : []);
+}
