@@ -31,16 +31,16 @@ try {
   }
   await asRole('anon',null,async () => {
     const result = await rpc('select public.search_companies($1) result',[{}]);
-    check(result.total,25,'All 25 launch listings are published');
-    check(result.companies[0].id,'si-2hm-logistics','Regular listings use alphabetical default ordering');
+    check(result.total,32,'All 32 catalog listings are published');
+    check(result.companies[0].id,'si-abc-logistika','Regular listings use alphabetical default ordering');
     const named=await rpc('select public.search_companies($1) result',[{sort:'name'}]);
     assert.notEqual(named.companies[0].id,'si-mediasped'); assertions++;
     check((await rpc('select public.search_companies($1) result',[{q:'mediasped'}])).total,1,'Accent-insensitive search');
     check((await rpc('select public.search_companies($1) result',[{q:'zzzznonexistent',page:10000}])).page,1,'Empty results clamp pagination');
     check((await rpc('select public.search_companies($1) result',[{services:['rail']}])).total,catalog.filter(c=>c.services.includes('rail')).length,'Service filtering');
-    check((await rpc('select public.search_companies($1) result',[{city:'Koper'}])).total,17,'Office city is matched independently of descriptive text');
-    check((await rpc('select public.search_companies($1) result',[{city:'Ljubljana'}])).total,4,'Ljubljana includes district offices and counts each company once');
-    check((await rpc('select public.search_companies($1) result',[{city:'Koper',services:['customs']}])).total,7,'Local customs results match both office and service');
+    check((await rpc('select public.search_companies($1) result',[{city:'Koper'}])).total,23,'Office city is matched independently of descriptive text');
+    check((await rpc('select public.search_companies($1) result',[{city:'Ljubljana'}])).total,5,'Ljubljana includes district offices and counts each company once');
+    check((await rpc('select public.search_companies($1) result',[{city:'Koper',services:['customs']}])).total,11,'Local customs results match both office and service');
     check((await rpc('select public.search_companies($1) result',[{coverage:'HR',services:['road']}])).total,catalog.filter(c=>c.services.includes('road')&&c.coverage.some(v=>v.service==='road'&&v.countries.includes('HR'))).length,'Service-specific coverage');
     await rejects(()=>db.query('select * from public.company_drafts'),'42501','Drafts stay private');
     await rejects(()=>db.query('select * from public.company_revisions'),'42501','Revision history stays private');
@@ -80,7 +80,7 @@ try {
   });
   await asRole('anon',null,async () => {
     check((await db.query('select * from public.company_publications where id=$1',[original.id])).rows.length,0,'Archived profile is removed');
-    check((await rpc('select public.search_companies($1) result',[{}])).total,24,'Archive removes company from directory');
+    check((await rpc('select public.search_companies($1) result',[{}])).total,31,'Archive removes company from directory');
   });
   await asRole('authenticated',admin,async () => { await db.query('select public.save_company($1,4,true)',[changed]); });
   await db.query('update public.admin_memberships set active=false where user_id=$1',[editor]);
@@ -114,7 +114,7 @@ try {
     await rejects(()=>db.query('select * from catalog_private.submission_reviews'),'42501','Review audit cannot be changed through base access');
   });
   check((await db.query('select count(*)::integer n from catalog_private.submission_reviews')).rows[0].n,1,'Review action has an immutable audit entry');
-  check((await db.query('select count(*)::integer n from public.company_publications')).rows[0].n,25,'Intake and review do not publish companies');
+  check((await db.query('select count(*)::integer n from public.company_publications')).rows[0].n,32,'Intake and review do not publish companies');
   await db.query("insert into public.company_submissions(id,company,website,email) select gen_random_uuid(),'Quota fixture','https://example.test/', 'fixture-'||g||'@example.test' from generate_series(1,97) g");
   await asRole('anon',null,async()=> { await rejects(()=>submit(crypto.randomUUID(),'fresh@example.test'),'54000','Global quota cannot be bypassed with new email addresses'); });
   console.log(`${assertions} PostgreSQL publication, search and access-control assertions passed.`);

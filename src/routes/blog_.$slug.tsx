@@ -2,6 +2,9 @@ import { blogImage } from "../data/blog-images";
 import { settingsFromMatches, translate } from "../i18n/editions";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { BlogArticle } from "../components/blog";
+import { useEdition } from "../i18n/context";
+import { koperSeaCopy } from "../data/koper-sea";
+import { KoperProviderLinks } from "../components/discovery";
 import { PublicLayout } from "../components/layout";
 import { getBlogPost } from "../data/blog";
 import { pageHead } from "../domain/seo";
@@ -25,5 +28,14 @@ export const Route = createFileRoute("/blog_/$slug")({
 
 function Page() {
   const post = Route.useLoaderData();
-  return <PublicLayout><BlogArticle post={post}/></PublicLayout>;
+  const { edition } = useEdition();
+  const copy = koperSeaCopy[edition.locale];
+  return <PublicLayout><BlogArticle post={post}/>{post.slug === "shipping-through-koper" && <>
+    <section className="wrap seo-local-guide" aria-labelledby="koper-onward-route">
+      <h2 id="koper-onward-route">{copy.heading}</h2>
+      <p>{copy.description}</p>
+      <Link className="blog-read-link" to="/services/$service" params={{ service: "sea" }}>{copy.directoryLink}</Link>
+    </section>
+    <KoperProviderLinks/>
+  </>}</PublicLayout>;
 }

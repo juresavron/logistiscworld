@@ -33,6 +33,7 @@ export function ServiceIcon({
     customs: FileCheck2,
     warehouse: Warehouse,
     forwarding: Route,
+    "vehicle-services": Truck,
   }[service];
   return <Icon size={size} strokeWidth={1.6} aria-hidden="true" />;
 }

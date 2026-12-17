@@ -24,7 +24,7 @@ export function ContactPanel({ company }: { company: Company }) {
   </aside>;
 }
 
-export function Profile({ company: c, similar }: { company: Company; similar: Company[] }) {
+export function Profile({ company: c, similar, relatedProfiles = [] }: { company: Company; similar: Company[]; relatedProfiles?: Company[] }) {
   const office = c.offices.find((o) => o.primary) ?? c.offices[0];
   return <div className="company-profile">
     <section className="profile-top">
@@ -42,6 +42,7 @@ export function Profile({ company: c, similar }: { company: Company; similar: Co
               {c.isSample && <span className="sample-label">Sample company</span>}
             </div>
             <p className="profile-summary">{c.summary}</p>
+            {!!c.aliases?.length && <p className="section-caption">Also listed as: {c.aliases[0]}</p>}
           </div>
         </div>
       </div>
@@ -93,6 +94,12 @@ export function Profile({ company: c, similar }: { company: Company; similar: Co
             </div>)}
           </section>
         </div>
+        {relatedProfiles.length > 0 && <section className="profile-section">
+          <h2>Related company profiles</h2>
+          <ul className="profile-service-details">{relatedProfiles.map(profile =>
+            <li key={profile.id}><Link to="/companies/$slug" params={{slug:profile.slug}}>{profile.name}</Link></li>
+          )}</ul>
+        </section>}
         <details id="details" className="profile-listing-note">
           <summary>Sources & listing information <ChevronDown size={18}/></summary>
           <p>{c.isSample ? "This profile is fictional and does not represent a real business." : c.listingNote}</p>

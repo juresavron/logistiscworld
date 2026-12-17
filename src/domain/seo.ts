@@ -1,3 +1,4 @@
+import { serviceIds } from "./company";
 import { defaultSettings, editions, translate, type EditionSettings } from "../i18n/editions";
 export const siteOrigin = editions[0].origin;
 
@@ -28,7 +29,7 @@ export const homeDescription =
 export function indexablePath(path: string) {
   return ["/", "/companies", "/services", "/locations", "/methodology", "/blog", "/locations/koper", "/locations/ljubljana", "/services/customs/koper"].includes(path)
     || /^\/(companies|blog)\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path)
-    || /^\/services\/(road|sea|air|customs|warehouse|forwarding|rail)$/.test(path);
+    || serviceIds.some(service => path === `/services/${service}`);
 }
 export function robotsDirective(enabled: boolean, path: string, search: Record<string, unknown>, successful = true) {
   const filtered = Boolean(search.q || search.city || search.coverage || search.type

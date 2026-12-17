@@ -3,14 +3,14 @@ import { robotsDirective, xmlEscape, jsonLd } from "./seo";
 import { officeMatchesCity } from "./search";
 describe("public search eligibility", () => {
   it("allows canonical landing pages only when indexing is enabled", () => {
-    for (const path of ["/", "/locations/koper", "/locations/ljubljana", "/services/customs/koper", "/companies/mediasped", "/blog/container-shipping-china-to-koper"]) {
+    for (const path of ["/", "/locations/koper", "/locations/ljubljana", "/services/customs/koper", "/services/vehicle-services", "/companies/mediasped", "/blog/container-shipping-china-to-koper"]) {
       expect(robotsDirective(true,path,{})).toBe("index, follow");
       expect(robotsDirective(false,path,{})).toContain("noindex");
       expect(robotsDirective(true,path,{},false)).toContain("noindex");
     }
   });
   it("excludes private operations, unknown pages and filtered results", () => {
-    for (const path of ["/admin", "/admin/submissions", "/submit-company", "/compare", "/go/mediasped", "/locations/maribor"]) expect(robotsDirective(true,path,{})).toContain("noindex");
+    for (const path of ["/admin", "/admin/submissions", "/submit-company", "/compare", "/go/mediasped", "/locations/maribor", "/services/unknown-service"]) expect(robotsDirective(true,path,{})).toContain("noindex");
     for (const search of [{q:"Koper"},{city:"Koper"},{services:["sea"]},{coverage:"HR"},{type:"Carrier"},{capabilities:["Refrigerated cargo"]},{sort:"name"},{page:2}]) expect(robotsDirective(true,"/companies",search)).toContain("noindex");
     expect(robotsDirective(true,"/companies",{q:"",city:"",services:[],office:"SI",page:1,sort:"relevance"})).toBe("index, follow");
   });
