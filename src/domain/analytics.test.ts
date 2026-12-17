@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { analyticsFilterSchema, analyticsWindow, publicAnalyticsPath, referrerHost } from "./analytics";
 import { recordPageView } from "../server/traffic.server";
-import { readAnalyticsReport, readRecentMediaSpedVisit } from "../server/analytics-report.server";
+import { editions } from "../i18n/editions";
+import { readAnalyticsReport, readMediaSpedVisitRank, readRecentMediaSpedVisit } from "../server/analytics-report.server";
 
 describe("public analytics privacy and validation",()=>{
   const body={path:"/companies/mediasped",referrer:"https://www.google.com/search?q=private-email@example.com",device:"desktop",newVisit:true};
@@ -51,5 +52,32 @@ describe("private report aggregation and real activity",()=>{
   it("shows a rounded recent visit only when an actual event exists within six hours",async()=>{
     expect(await readRecentMediaSpedVisit(async()=>({data:[{viewed_at:"2026-11-30 12:58:39"}]}),now)).toEqual({viewedAt:"2026-11-30T12:58:00.000Z"});
     for(const viewed_at of ["1970-01-01 00:00:00","2026-11-29 12:00:00","2026-12-01 00:00:00",null])expect(await readRecentMediaSpedVisit(async()=>({data:[{viewed_at}]}),now)).toBeNull();
+  });
+});
+
+describe("Mediašped profile views", () => {
+  const now = new Date("2026-12-17T20:00:00Z");
+  const mediasped = { label: "/companies/mediasped", value: 3 };
+  const competitor = { label: "/companies/acl-international", value: 2 };
+
+  it("uses the current edition and discloses a tie", async () => {
+    const query = vi.fn(async () => ({ data: [mediasped, { ...competitor, value: 3 }] }));
+    await expect(readMediaSpedVisitRank(editions[0], query, now)).resolves.toBe("joint-first");
+    expect(query).toHaveBeenCalledWith({
+      query: expect.stringContaining("blob1 = 'page_view'"),
+      params: {
+        start: "2026-11-18T00:00:00.000Z",
+        end: "2026-12-17T20:00:00.000Z",
+        locale: "en",
+        profile: mediasped.label,
+      },
+    });
+  });
+
+  it("requires a positive lead for the sole most-visited label", async () => {
+    await expect(readMediaSpedVisitRank(editions[0], async () => ({ data: [mediasped, competitor] }), now)).resolves.toBe("first");
+    for (const data of [[], [competitor], [{ ...mediasped, value: 0 }], [{ ...competitor, value: 4 }, mediasped]]) {
+      await expect(readMediaSpedVisitRank(editions[0], async () => ({ data }), now)).resolves.toBeNull();
+    }
   });
 });
