@@ -30,6 +30,8 @@ describe("public analytics privacy and validation",()=>{
     expect(referrerHost("https://user:password@host.example/","freightforwarderslovenia.eu")).toBe("Direct / unknown");
     expect(analyticsFilterSchema.safeParse({days:999,locale:"en' OR 1=1"}).success).toBe(false);
     expect(publicAnalyticsPath("/blog/container-shipping-china-to-koper")).toBe(true);
+    expect(publicAnalyticsPath("/services/sea/koper-lcl")).toBe(true);
+    expect(publicAnalyticsPath("/services/sea/koper-central-europe")).toBe(true);
     expect(analyticsWindow(7,new Date("2026-11-30T13:00:00Z")).start).toBe("2026-11-24T00:00:00.000Z");
   });
 });

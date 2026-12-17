@@ -6,15 +6,24 @@ import { locations } from "../data/locations";
 import { countryName, type CountryCode } from "../domain/company";
 import { emptySearch } from "../domain/search";
 import { koperSeaCopy } from "../data/koper-sea";
+import { koperComparisons } from "../data/koper-comparisons";
 
 export function DiscoveryLinks() {
   return <section className="wrap seo-discovery" aria-labelledby="discover-local"><h2 id="discover-local">Explore logistics in Slovenia</h2><p>Start with a local office, a service or a practical shipping guide.</p><nav aria-label="Local logistics guides">
     {locations.map(location => <Link key={location.slug} to="/locations/$country" params={{ country: location.slug }}>Freight forwarders in {location.name}</Link>)}
-    <Link to="/services/customs/koper">Customs clearance in Koper</Link>
+    <KoperComparisonLinks/>
     <Link to="/services/$service" params={{ service: "sea" }}>Sea freight and container shipping in Slovenia</Link>
     <Link to="/blog/$slug" params={{ slug: "container-shipping-china-to-koper" }}>Container shipping from China to Koper</Link>
   </nav></section>;
 }
+export function KoperComparisonLinks() {
+  return <>
+    <Link to={koperComparisons.lcl.path}>{koperComparisons.lcl.title}</Link>
+    <Link to={koperComparisons.inland.path}>{koperComparisons.inland.title}</Link>
+    <Link to="/services/customs/koper">Customs clearance in Koper</Link>
+  </>;
+}
+
 export function BreadcrumbTrail({ items }: { items: { name: string; path: string }[] }) {
   const { edition, messages } = useEdition();
   const siteOrigin = edition.origin;

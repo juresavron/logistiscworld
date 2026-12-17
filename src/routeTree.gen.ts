@@ -31,6 +31,8 @@ import { Route as LocationsCountryRouteImport } from './routes/locations_.$count
 import { Route as ServicesServiceRouteImport } from './routes/services_.$service'
 import { Route as AdminCompaniesIdRouteImport } from './routes/admin_.companies.$id'
 import { Route as ServicesCustomsKoperRouteImport } from './routes/services_.customs.koper'
+import { Route as ServicesSeaKoperCentralEuropeRouteImport } from './routes/services_.sea.koper-central-europe'
+import { Route as ServicesSeaKoperLclRouteImport } from './routes/services_.sea.koper-lcl'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -142,6 +144,17 @@ const ServicesCustomsKoperRoute = ServicesCustomsKoperRouteImport.update({
   path: '/services/customs/koper',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServicesSeaKoperCentralEuropeRoute =
+  ServicesSeaKoperCentralEuropeRouteImport.update({
+    id: '/services_/sea/koper-central-europe',
+    path: '/services/sea/koper-central-europe',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ServicesSeaKoperLclRoute = ServicesSeaKoperLclRouteImport.update({
+  id: '/services_/sea/koper-lcl',
+  path: '/services/sea/koper-lcl',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -166,6 +179,8 @@ export interface FileRoutesByFullPath {
   '/services/$service': typeof ServicesServiceRoute
   '/admin/companies/$id': typeof AdminCompaniesIdRoute
   '/services/customs/koper': typeof ServicesCustomsKoperRoute
+  '/services/sea/koper-central-europe': typeof ServicesSeaKoperCentralEuropeRoute
+  '/services/sea/koper-lcl': typeof ServicesSeaKoperLclRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -190,6 +205,8 @@ export interface FileRoutesByTo {
   '/services/$service': typeof ServicesServiceRoute
   '/admin/companies/$id': typeof AdminCompaniesIdRoute
   '/services/customs/koper': typeof ServicesCustomsKoperRoute
+  '/services/sea/koper-central-europe': typeof ServicesSeaKoperCentralEuropeRoute
+  '/services/sea/koper-lcl': typeof ServicesSeaKoperLclRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -215,6 +232,8 @@ export interface FileRoutesById {
   '/services_/$service': typeof ServicesServiceRoute
   '/admin_/companies/$id': typeof AdminCompaniesIdRoute
   '/services_/customs/koper': typeof ServicesCustomsKoperRoute
+  '/services_/sea/koper-central-europe': typeof ServicesSeaKoperCentralEuropeRoute
+  '/services_/sea/koper-lcl': typeof ServicesSeaKoperLclRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -241,6 +260,8 @@ export interface FileRouteTypes {
     | '/services/$service'
     | '/admin/companies/$id'
     | '/services/customs/koper'
+    | '/services/sea/koper-central-europe'
+    | '/services/sea/koper-lcl'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -265,6 +286,8 @@ export interface FileRouteTypes {
     | '/services/$service'
     | '/admin/companies/$id'
     | '/services/customs/koper'
+    | '/services/sea/koper-central-europe'
+    | '/services/sea/koper-lcl'
   id:
     | '__root__'
     | '/'
@@ -289,6 +312,8 @@ export interface FileRouteTypes {
     | '/services_/$service'
     | '/admin_/companies/$id'
     | '/services_/customs/koper'
+    | '/services_/sea/koper-central-europe'
+    | '/services_/sea/koper-lcl'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -314,6 +339,8 @@ export interface RootRouteChildren {
   ServicesServiceRoute: typeof ServicesServiceRoute
   AdminCompaniesIdRoute: typeof AdminCompaniesIdRoute
   ServicesCustomsKoperRoute: typeof ServicesCustomsKoperRoute
+  ServicesSeaKoperCentralEuropeRoute: typeof ServicesSeaKoperCentralEuropeRoute
+  ServicesSeaKoperLclRoute: typeof ServicesSeaKoperLclRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -472,6 +499,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesCustomsKoperRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/services_/sea/koper-central-europe': {
+      id: '/services_/sea/koper-central-europe'
+      path: '/services/sea/koper-central-europe'
+      fullPath: '/services/sea/koper-central-europe'
+      preLoaderRoute: typeof ServicesSeaKoperCentralEuropeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services_/sea/koper-lcl': {
+      id: '/services_/sea/koper-lcl'
+      path: '/services/sea/koper-lcl'
+      fullPath: '/services/sea/koper-lcl'
+      preLoaderRoute: typeof ServicesSeaKoperLclRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -498,6 +539,8 @@ const rootRouteChildren: RootRouteChildren = {
   ServicesServiceRoute: ServicesServiceRoute,
   AdminCompaniesIdRoute: AdminCompaniesIdRoute,
   ServicesCustomsKoperRoute: ServicesCustomsKoperRoute,
+  ServicesSeaKoperCentralEuropeRoute: ServicesSeaKoperCentralEuropeRoute,
+  ServicesSeaKoperLclRoute: ServicesSeaKoperLclRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

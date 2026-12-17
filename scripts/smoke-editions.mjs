@@ -6,6 +6,11 @@ const { default: server } = await import(process.argv.includes('--worker') ? '..
 const compiled = await build({stdin:{contents:'export * from "./src/i18n/editions"; export * from "./src/domain/search";',resolveDir:process.cwd()},bundle:true,platform:'node',format:'esm',write:false});
 const { editions, searchCompanies, normalizeSloveniaSearch } = await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'));
 const companies = await catalogData();
+const comparisons = {
+  "/services/sea/koper-lcl": ["europacific", "intereuropa", "seg-koper", "tpg-express"],
+  "/services/sea/koper-central-europe": ["europacific", "rail-cargo-logistics", "seg-koper", "tpg-express"],
+  "/services/customs/koper": ["alfa-sp", "europacific", "mediasped", "rcm-koper"],
+};
 const originalFetch = globalThis.fetch;
 process.env.CATALOG_SUPABASE_URL='https://catalog.supabase.co';
 process.env.CATALOG_SUPABASE_PUBLISHABLE_KEY='sb_publishable_test';
@@ -33,7 +38,8 @@ try {
     assert.equal(map.status,200);
     const xml=await map.text();
     const urls=[...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(match=>match[1]);
-    assert.equal(urls.length,53);
+    assert.equal(urls.length,55);
+    for (const path of Object.keys(comparisons)) assert.ok(urls.includes(edition.origin + path), edition.locale + ': ' + path + ' is in the sitemap');
     assert.equal((xml.match(/<image:image>/g)||[]).length,4);
     assert.ok(!xml.includes('<xhtml:link'), 'Sitemap retains native XML tree rendering');
     assert.equal((xml.match(/<changefreq>/g)||[]).length,urls.length);
@@ -51,6 +57,14 @@ try {
       assert.ok((/<main\b[^>]*\bid="main-content"/.test(html)),url+': public page rendered without the root error boundary');
       assert.equal(response.headers.get('Content-Language'),edition.locale);
       const visible=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi,'');
+      const providerSlugs = comparisons[new URL(url).pathname];
+      if (providerSlugs) {
+        const comparison = visible.match(/<section[^>]*aria-labelledby="koper-comparison-heading"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+        assert.ok(comparison, url + ': provider comparison is rendered');
+        for (const slug of providerSlugs) assert.ok(comparison.includes('href="/companies/' + slug + '"'), url + ': ' + slug);
+        assert.equal((comparison.match(/target="_blank"/g) ?? []).length, providerSlugs.length, url + ': primary provider sources');
+        if (edition.locale !== 'en') assert.ok(!comparison.includes('Compare provider services'), url + ': localized comparison heading');
+      }
       if (new URL(url).pathname === '/services' && (edition.locale === 'sk' || edition.locale === 'hu')) {
         const heading = edition.locale === 'sk' ? 'Špedícia a logistické služby v Slovinsku' : 'Szállítmányozás és logisztika Szlovéniában';
         assert.ok(html.includes(`<title>${heading} | Freight Slovenia</title>`), url + ': localized services title');
@@ -62,6 +76,9 @@ try {
       assert.ok(schemas.some(schema=>schema['@type']==='WebSite' && schema.name==='Freight Slovenia'),url+': proper website brand');
       assert.ok(/FREIGHT\s*SLOVENIA/i.test(visible.replace(/<[^>]+>/g,'')),url+': proper public wordmark');
       if (edition.locale !== 'en' && new URL(url).pathname !== '/companies/mediasped') assert.ok(!html.includes('<title>Freight Forwarders in Slovenia | Freight Slovenia</title>'),url+': translated title');
+      if (['/locations/koper', '/blog/shipping-through-koper', '/blog/container-shipping-china-to-koper'].includes(new URL(url).pathname)) {
+        for (const path of Object.keys(comparisons)) assert.ok(visible.includes('href="' + path + '"'), url + ': links to ' + path);
+      }
       if (new URL(url).pathname.startsWith('/blog/')) {
         const schema=[...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(match=>JSON.parse(match[1])).find(value=>value['@type']==='BlogPosting');
         assert.equal(schema.inLanguage,edition.locale);
@@ -74,12 +91,12 @@ try {
       fs.writeFileSync(`.output/edition-audit/${edition.locale}-${index}.html`,html);
       results.push({locale:edition.locale,url,status:response.status});
     }
-    console.log(`PASS ${edition.locale}: 53 indexable pages, four illustrated blogs, canonical URLs and hreflang`);
+    console.log(`PASS ${edition.locale}: 55 indexable pages, four illustrated blogs, canonical URLs and hreflang`);
   }
   // Parallel SSR requests must never inherit another edition's language.
   const parallel=await Promise.all(editions.map(async edition=>({edition,html:await(await server.fetch(new Request(edition.origin+'/'))).text()})));
   for(const {edition,html} of parallel) assert.ok(html.includes(`<html lang="${edition.locale}">`));
-  for (const path of ['/', '/sitemap.xml', '/blog/shipping-through-koper?source=old']) {
+  for (const path of ['/', '/sitemap.xml', '/blog/shipping-through-koper?source=old', '/services/sea/koper-lcl']) {
     const old=await server.fetch(new Request('https://logisticsworld.eu'+path));
     assert.equal(old.status,301);assert.equal(old.headers.get('location'),editions[0].origin+path);
   }

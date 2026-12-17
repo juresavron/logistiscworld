@@ -4,7 +4,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { BlogArticle } from "../components/blog";
 import { useEdition } from "../i18n/context";
 import { koperSeaCopy } from "../data/koper-sea";
-import { KoperProviderLinks } from "../components/discovery";
+import { KoperComparisonLinks, KoperProviderLinks } from "../components/discovery";
 import { PublicLayout } from "../components/layout";
 import { getBlogPost } from "../data/blog";
 import { pageHead } from "../domain/seo";
@@ -30,6 +30,7 @@ function Page() {
   const post = Route.useLoaderData();
   const { edition } = useEdition();
   const copy = koperSeaCopy[edition.locale];
+  const hasComparisons = post.slug === "shipping-through-koper" || post.slug === "container-shipping-china-to-koper";
   return <PublicLayout><BlogArticle post={post}/>{post.slug === "shipping-through-koper" && <>
     <section className="wrap seo-local-guide" aria-labelledby="koper-onward-route">
       <h2 id="koper-onward-route">{copy.heading}</h2>
@@ -37,5 +38,10 @@ function Page() {
       <Link className="blog-read-link" to="/services/$service" params={{ service: "sea" }}>{copy.directoryLink}</Link>
     </section>
     <KoperProviderLinks/>
-  </>}</PublicLayout>;
+  </>}
+    {hasComparisons && <section className="wrap seo-discovery" aria-labelledby="koper-guide-comparisons">
+      <h2 id="koper-guide-comparisons">Compare provider services</h2>
+      <nav aria-labelledby="koper-guide-comparisons"><KoperComparisonLinks/></nav>
+    </section>}
+  </PublicLayout>;
 }

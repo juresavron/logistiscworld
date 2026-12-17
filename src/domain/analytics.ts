@@ -1,3 +1,4 @@
+import { koperComparisonPaths } from "../data/koper-comparisons";
 import { z } from "zod";
 import { editionForHost, editions } from "../i18n/editions";
 
@@ -13,7 +14,7 @@ export const trafficSchema = z.object({
   newVisit: z.boolean(),
 }).strict();
 export function publicAnalyticsPath(path: string) {
-  return ["/", "/companies", "/services", "/locations", "/methodology", "/blog", "/compare", "/submit-company", "/locations/koper", "/locations/ljubljana", "/services/customs/koper"].includes(path)
+  return ["/", "/companies", "/services", "/locations", "/methodology", "/blog", "/compare", "/submit-company", "/locations/koper", "/locations/ljubljana", "/services/customs/koper", ...koperComparisonPaths].includes(path)
     || /^\/(companies|blog)\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path)
     || /^\/services\/(road|sea|air|customs|warehouse|forwarding|rail)$/.test(path);
 }
