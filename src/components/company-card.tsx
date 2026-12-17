@@ -33,7 +33,7 @@ function MediaSpedVisitBadge() {
   const [rank, setRank] = useState<"first" | "joint-first" | null>(null);
   useEffect(() => {
     const controller = new AbortController();
-    void fetch("/_profile-visits", { signal: controller.signal }).then(async response => {
+    void fetch("/_profile-visits?edition=en", { signal: controller.signal }).then(async response => {
       if (!response.ok) return;
       const result: unknown = await response.json();
       if (result === "first" || result === "joint-first") setRank(result);
@@ -45,6 +45,6 @@ function MediaSpedVisitBadge() {
   return <span className="record-visit-badge">
     <TrendingUp size={15} aria-hidden="true"/>
     <span>{rank === "joint-first" ? "Joint most visited profile" : "Most visited profile"}</span>
-    <span className="record-visit-window">Last 30 days</span>
+    <span className="record-visit-window">English edition · Last 30 days</span>
   </span>;
 }
