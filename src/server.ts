@@ -1,7 +1,7 @@
 import { createStartHandler, defaultStreamHandler } from "@tanstack/react-start/server";
 import { recordPageView } from "./server/traffic.server";
 import { readMediaSpedVisitRank, readRecentMediaSpedVisit } from "./server/analytics-report.server";
-import { editionForHost } from "./i18n/editions";
+import { editionForHost, editions } from "./i18n/editions";
 const handler = createStartHandler(defaultStreamHandler);
 export default {
   async fetch(request: Request, ...args: Parameters<typeof handler> extends [unknown, ...infer Rest] ? Rest : never) {
@@ -17,11 +17,14 @@ export default {
       try {
         const { env } = await import("cloudflare:workers");
         if (env.PUBLIC_INDEXING_ENABLED !== "true") return Response.json(null, { headers });
-        const key = new Request(`${edition.origin}/_profile-visits`);
+        // The shared badge compares profiles on the English site. Keep edition-specific responses for older pages.
+        const shared = url.searchParams.get("edition") === "en";
+        const rankEdition = shared ? editions[0] : edition;
+        const key = new Request(`${rankEdition.origin}/_profile-visits${shared ? "?edition=en" : ""}`);
         const cache = await caches.open("freight-profile-visits");
         const cached = await cache.match(key);
         if (cached) return cached;
-        const rank = await readMediaSpedVisitRank(edition, statement => env.ANALYTICS_SQL.query(statement));
+        const rank = await readMediaSpedVisitRank(rankEdition, statement => env.ANALYTICS_SQL.query(statement));
         const response = Response.json(rank, { headers });
         await cache.put(key, response.clone());
         return response;
