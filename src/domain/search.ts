@@ -99,6 +99,8 @@ export function searchCompanies(
     const haystack = normalizeText(
       [
         c.name,
+        c.legalName,
+        ...(c.aliases ?? []),
         c.summary,
         c.description,
         ...(c.serviceDetails ?? []),

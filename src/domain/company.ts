@@ -7,8 +7,11 @@ export const countries = [
   { code: "HR", name: "Croatia", slug: "croatia", city: "Rijeka & Zagreb" },
   { code: "HU", name: "Hungary", slug: "hungary", city: "Budapest & beyond" },
   { code: "DE", name: "Germany", slug: "germany", city: "Germany" },
+  { code: "CZ", name: "Czechia", slug: "czechia", city: "Prague & Brno" },
+  { code: "SK", name: "Slovakia", slug: "slovakia", city: "Bratislava & beyond" },
+  { code: "PL", name: "Poland", slug: "poland", city: "Poland" },
 ] as const;
-export const countryCodes = ["SI", "IT", "AT", "HR", "HU", "DE"] as const;
+export const countryCodes = ["SI", "IT", "AT", "HR", "HU", "DE", "CZ", "SK", "PL"] as const;
 export type CountryCode = (typeof countryCodes)[number];
 export const services = [
   {
@@ -48,6 +51,7 @@ export const services = [
     icon: "route",
   },
   { id: "rail", name: "Rail freight", description: "Rail and intermodal freight transport.", icon: "train" },
+  { id: "vehicle-services", name: "Vehicle services", description: "Truck cleaning, tank washing and parking.", icon: "truck" },
 ] as const;
 export type ServiceId = (typeof services)[number]["id"];
 export const serviceIds = [
@@ -58,12 +62,14 @@ export const serviceIds = [
   "customs",
   "warehouse",
   "forwarding",
+  "vehicle-services",
 ] as const;
 export const companyTypes = [
   "Freight forwarder",
   "Carrier",
   "Customs broker",
   "Warehouse operator",
+  "Vehicle service provider",
 ] as const;
 export const capabilityOptions = [
   "Refrigerated cargo",
@@ -93,6 +99,8 @@ const officeDetails = {
 };
 export const companyFields = z.object({
   featured: z.boolean().optional(),
+  aliases: z.array(z.string().trim().min(1).max(100)).max(10).optional(),
+  relatedSlugs: z.array(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(100)).max(10).optional(),
   listingNote: z.string().max(2000).optional(),
   serviceDetails: z.array(z.string().max(200)).max(20).optional(),
   additionalSources: z.array(webUrl).max(10).optional(),
@@ -114,7 +122,7 @@ export const companyFields = z.object({
     .min(25, "Describe the company in at least 25 characters.")
     .max(260),
   description: z.string().trim().max(3000),
-  types: z.array(z.enum(companyTypes)).min(1, "Choose a company type.").max(4),
+  types: z.array(z.enum(companyTypes)).min(1, "Choose a company type.").max(companyTypes.length),
   offices: z
     .array(
       z.object({
@@ -175,7 +183,7 @@ export const companyDraftSchema = companyFields.extend({
   name: z.string().max(100),
   legalName: z.string().max(150),
   summary: z.string().max(260),
-  types: z.array(z.enum(companyTypes)).max(4),
+  types: z.array(z.enum(companyTypes)).max(companyTypes.length),
   services: z.array(z.enum(serviceIds)).max(serviceIds.length),
   offices: z
     .array(

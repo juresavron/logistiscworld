@@ -108,7 +108,7 @@ try {
   const sitemap=await page('/sitemap.xml');
   assert.equal(sitemap.response.status,200);assert.ok(sitemap.response.headers.get('content-type').startsWith('application/xml'));
   const sitemapUrls=[...sitemap.html.matchAll(/<loc>(.*?)<\/loc>/g)].map(match=>match[1]);
-  assert.equal(sitemapUrls.length,45,'Sitemap contains only the curated public pages and published profiles');
+  assert.equal(sitemapUrls.length,53,'Sitemap contains only the curated public pages and published profiles');
   assert.ok(!sitemap.html.includes('/admin'));assert.ok(!sitemap.html.includes('/submit-company'));assert.ok(sitemapUrls.every(url=>!url.includes('?')));
   assert.equal(new Set(sitemapUrls).size,sitemapUrls.length,'Canonical sitemap URLs are unique');
   for(const url of sitemapUrls) { const loaded=await page(new URL(url).pathname);assert.equal(loaded.response.status,200,url);assert.ok(loaded.html.includes('content="index, follow"'),url+' is indexable'); }
@@ -148,7 +148,7 @@ try {
   assert.equal(loaded.response.status,200);
   assert.equal(loaded.response.headers.get('cache-control'),'private, no-store');
   assert.ok(loaded.html.includes('<h1>Overview</h1>'));
-  assert.ok(loaded.html.includes('<h2>Published listings</h2><strong>25</strong>'),'Overview uses the authenticated catalog count');
+  assert.ok(loaded.html.includes('<h2>Published listings</h2><strong>32</strong>'),'Overview uses the authenticated catalog count');
   assert.ok(loaded.html.includes('<h2>Pending submissions</h2><strong>1</strong>'),'Overview uses the actual private pending queue');
   assert.ok(loaded.html.includes('aria-label="Edition context"'));
   assert.ok(loaded.html.includes('Workspace') && loaded.html.includes('Operations') && loaded.html.includes('Site tools'));
@@ -198,7 +198,7 @@ try {
   await call('reviewSubmission',{id:submission.requestId,expectedVersion:1,status:'reviewed',note:'Evidence checked privately.'});
   await assert.rejects(()=>call('reviewSubmission',{id:submission.requestId,expectedVersion:1,status:'rejected',note:'Stale review'}));
   assert.equal((await call('getSubmissionInbox',{status:'pending',page:1},'GET')).total,0);
-  assert.equal((await db.query('select count(*)::integer n from public.company_publications')).rows[0].n,25,'Review cannot publish a company');
+  assert.equal((await db.query('select count(*)::integer n from public.company_publications')).rows[0].n,32,'Review cannot publish a company');
   const privateDraft={...company,summary:'A private test draft with enough text to pass factual summary validation.'};
   await call('saveCompany',{draft:privateDraft,expectedVersion:1,publish:false});
   loaded=await page('/admin/overview');

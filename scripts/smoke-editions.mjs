@@ -33,7 +33,7 @@ try {
     assert.equal(map.status,200);
     const xml=await map.text();
     const urls=[...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(match=>match[1]);
-    assert.equal(urls.length,45);
+    assert.equal(urls.length,53);
     assert.equal((xml.match(/<image:image>/g)||[]).length,4);
     assert.ok(!xml.includes('<xhtml:link'), 'Sitemap retains native XML tree rendering');
     assert.equal((xml.match(/<changefreq>/g)||[]).length,urls.length);
@@ -74,7 +74,7 @@ try {
       fs.writeFileSync(`.output/edition-audit/${edition.locale}-${index}.html`,html);
       results.push({locale:edition.locale,url,status:response.status});
     }
-    console.log(`PASS ${edition.locale}: 45 indexable pages, four illustrated blogs, canonical URLs and hreflang`);
+    console.log(`PASS ${edition.locale}: 53 indexable pages, four illustrated blogs, canonical URLs and hreflang`);
   }
   // Parallel SSR requests must never inherit another edition's language.
   const parallel=await Promise.all(editions.map(async edition=>({edition,html:await(await server.fetch(new Request(edition.origin+'/'))).text()})));

@@ -5,12 +5,12 @@ export const slovenianCompanies: Company[] = [
   {
     "id": "si-schenker",
     "slug": "schenker",
-    "name": "Schenker",
-    "legalName": "Schenker",
-    "summary": "Freight forwarding and contract logistics in Ljubljana–Črnuče. Schenker is now part of DSV.",
+    "name": "DSV Contract Logistics d.d.",
+    "legalName": "DSV Contract Logistics, logistične storitve, d.d.",
+    "summary": "Contract logistics at the DSV company in Ljubljana–Črnuče, formerly Schenker.",
     "description": "",
     "types": [
-      "Freight forwarder"
+      "Warehouse operator"
     ],
     "offices": [
       {
@@ -23,41 +23,43 @@ export const slovenianCompanies: Company[] = [
       }
     ],
     "services": [
-      "road",
-      "sea",
-      "warehouse",
-      "forwarding"
+      "warehouse"
     ],
     "coverage": [],
-    "capabilities": [
-      "E-commerce fulfilment"
-    ],
-    "website": "https://www.dsv.com/",
+    "capabilities": [],
+    "website": "https://www.dsv.com/en/countries/slovenia",
     "email": "",
     "phone": "+38615885700",
     "whatsapp": "",
-    "sourceUrl": "https://www.dsv.com/en/support/find-dsv",
-    "checkedAt": "2026-10-12",
+    "sourceUrl": "https://www.varstvo-konkurence.si/ostali-dokumenti/arhiv-odlocb/odlocba728/",
+    "checkedAt": "2026-12-17",
     "tone": "blue",
-    "initials": "SCH",
+    "initials": "DSV",
     "isSample": false,
     "serviceDetails": [
-      "Full and part truckloads (FTL / LTL)",
-      "Full and shared containers (FCL / LCL)",
-      "Contract logistics",
-      "E-commerce logistics"
+      "Contract logistics"
     ],
-    "listingNote": "Schenker’s website now redirects to DSV following their combination. This legacy Schenker office is listed separately to help visitors find it; it is not an independent group. Address, phone and service details were supplied by the directory owner. The address also appears in Schenker’s published removals document; current office availability and phone should be confirmed with DSV.",
+    "listingNote": "The Slovenian competition authority and the company register record DSV Contract Logistics at the former Schenker address. Confirm the local handling scope and contact the appropriate DSV office before booking.",
     "additionalSources": [
-      "https://www.dbschenker.com/resource/blob/1681390/8cc9c7644f3500177833d28f645dd0f6/removals-download-1-data.pdf"
+      "https://www.bizi.si/DSV-CONTRACT-LOGISTICS-D-D/maticno-podjetje/",
+      "https://www.dsv.com/en/countries/slovenia"
+    ],
+    "aliases": [
+      "Schenker",
+      "DB Schenker",
+      "Schenker mednarodna špedicija"
+    ],
+    "relatedSlugs": [
+      "dsv-transport",
+      "dsv-air-sea"
     ]
   },
   {
     "id": "si-dsv-transport",
     "slug": "dsv-transport",
-    "name": "DSV Transport d.o.o.",
-    "legalName": "DSV Transport d.o.o.",
-    "summary": "Road, air and sea freight, logistics solutions and courier services from DSV’s Slovenian team in Kranj.",
+    "name": "DSV Road d.o.o.",
+    "legalName": "DSV Road, transportna dejavnost, d.o.o.",
+    "summary": "Road freight and groupage through the DSV Road office in Kranj, formerly DSV Transport.",
     "description": "",
     "types": [
       "Freight forwarder"
@@ -75,8 +77,6 @@ export const slovenianCompanies: Company[] = [
     ],
     "services": [
       "road",
-      "air",
-      "sea",
       "forwarding"
     ],
     "coverage": [],
@@ -85,19 +85,28 @@ export const slovenianCompanies: Company[] = [
     "email": "info@si.dsv.com",
     "phone": "+38645021100",
     "whatsapp": "",
-    "sourceUrl": "https://www.dsv.com/en/countries/slovenia",
-    "checkedAt": "2026-10-12",
+    "sourceUrl": "https://www.varstvo-konkurence.si/ostali-dokumenti/arhiv-odlocb/odlocba728/",
+    "checkedAt": "2026-12-17",
     "tone": "blue",
     "initials": "DSV",
     "isSample": false,
     "serviceDetails": [
-      "Road transport",
-      "Air and sea freight",
-      "Logistics solutions",
-      "Courier services"
+      "Full and part truckloads and groupage",
+      "Road transport across Europe"
     ],
-    "listingNote": "The Slovenian DSV website confirms the main phone and listed service categories. The supplied company name, street address and email have been retained from the directory owner’s information. DSV and Schenker now belong to the same group.",
-    "additionalSources": []
+    "listingNote": "Slovenian public company records identify the Kranj entity as DSV Road. Contact the separate DSV Air & Sea entity for air and sea enquiries.",
+    "additionalSources": [
+      "https://www.bizi.si/DSV-ROAD-D-O-O/maticno-podjetje/",
+      "https://www.dsv.com/en/countries/slovenia"
+    ],
+    "aliases": [
+      "DSV Transport",
+      "DSV Transport d.o.o."
+    ],
+    "relatedSlugs": [
+      "dsv-air-sea",
+      "schenker"
+    ]
   },
   {
     "id": "si-rail-cargo-logistics",
@@ -129,31 +138,43 @@ export const slovenianCompanies: Company[] = [
       "customs",
       "forwarding"
     ],
-    "coverage": [],
+    "coverage": [
+      {
+        "service": "rail",
+        "countries": [
+          "HU",
+          "SK",
+          "CZ",
+          "PL"
+        ]
+      }
+    ],
     "capabilities": [],
     "website": "https://www.railcargo.com/sl/podjetje/mednarodno/slovenija/prisotnost",
     "email": "railway.rcl.si@railcargo.com",
     "phone": "+38615868755",
     "whatsapp": "",
     "sourceUrl": "https://www.railcargo.com/en/company/international/slovenia/subsidiaries",
-    "checkedAt": "2026-10-12",
+    "checkedAt": "2026-12-17",
     "tone": "blue",
     "initials": "RC",
     "isSample": false,
     "serviceDetails": [
-      "Rail, road and sea intermodal transport",
-      "Transport and transshipment coordination",
-      "Warehousing and distribution",
-      "Customs clearance"
+      "Rail and intermodal forwarding via Koper",
+      "Rail Cargo Group publishes Budapest–Koper and Sládkovičovo–Koper services.",
+      "The Slovak service has onward connections serving Czechia, Poland and Hungary."
     ],
-    "listingNote": "The official Rail Cargo subsidiary page confirms the Ljubljana address, phone, email and rail/intermodal activity. The email has been corrected to railway.rcl.si@railcargo.com. Warehousing, distribution, customs and fax details were supplied by the directory owner.",
-    "additionalSources": []
+    "listingNote": "The routes are published Rail Cargo Group network services. Czechia and Poland are onward connections on the Slovakia route. Confirm terminal handover with the booking desk.",
+    "additionalSources": [
+      "https://www.railcargo.com/en/network/transfer/budapest-koper",
+      "https://www.railcargo.com/en/network/transfer/sladkovicovo-koper"
+    ]
   },
   {
     "id": "si-spedicija-stori",
     "slug": "spedicija-stori",
     "name": "Špedicija Stori",
-    "legalName": "Špedicija Stori",
+    "legalName": "Stori d.o.o.",
     "summary": "Customs clearance and freight forwarding with offices in Ljubljana and at Brnik airport.",
     "description": "",
     "types": [
@@ -186,6 +207,8 @@ export const slovenianCompanies: Company[] = [
       "customs",
       "air",
       "road",
+      "sea",
+      "rail",
       "warehouse",
       "forwarding"
     ],
@@ -195,8 +218,8 @@ export const slovenianCompanies: Company[] = [
     "email": "ales.koncilja@stori.si",
     "phone": "+38615209270",
     "whatsapp": "",
-    "sourceUrl": "https://www.stori.si/sl/kontakt/",
-    "checkedAt": "2026-10-12",
+    "sourceUrl": "https://www.stori.si/sl/o-nas/osebna-izkaznica/",
+    "checkedAt": "2026-12-17",
     "tone": "blue",
     "initials": "ST",
     "isSample": false,
@@ -204,10 +227,14 @@ export const slovenianCompanies: Company[] = [
       "Customs services and logistics support",
       "Time-critical express delivery",
       "Air and road freight",
-      "Warehousing, repacking and transshipment"
+      "Warehousing, repacking and transshipment",
+      "Customs enquiries at Ljubljana and Brnik"
     ],
     "listingNote": "Office locations and phone numbers were checked against Stori’s contact page. Branch emails, fax numbers and detailed service information were supplied by the directory owner. Both offices belong to this single company profile.",
-    "additionalSources": []
+    "additionalSources": [
+      "https://www.stori.si/en/contacts/",
+      "https://www.stori.si/sl/"
+    ]
   },
   {
     "id": "si-gebrueder-weiss",
@@ -256,8 +283,8 @@ export const slovenianCompanies: Company[] = [
     "email": "gw.slovenia@gw-world.com",
     "phone": "+38612351600",
     "whatsapp": "",
-    "sourceUrl": "https://www.gw-world.com/si/impresum",
-    "checkedAt": "2026-10-12",
+    "sourceUrl": "https://www.gw-world.com/company/locations/slovenia/ljubljana",
+    "checkedAt": "2026-12-17",
     "tone": "blue",
     "initials": "GW",
     "isSample": false,
@@ -268,37 +295,35 @@ export const slovenianCompanies: Company[] = [
       "Parcel services",
       "Warehousing and order fulfilment"
     ],
-    "listingNote": "The official Slovenian imprint confirms the Celovška address, main phone, fax and general email. The Leskoškova office address also appears in a company job posting. Its branch phone, fax and email, and the detailed service list, were supplied by the directory owner.",
+    "listingNote": "The Slovenia location material distinguishes the Ljubljana office from the air and sea terminal. Ask the relevant office about its service scope for your shipment.",
     "additionalSources": [
-      "https://www.gw-world.com/fileadmin/Country_Documents/SI_documents/SI_VODJA_PRODAJE_LADIJSKEGA.PDF"
+      "https://www.gw-world.com/company/locations/slovenia/air-sea-terminal-ljubljana",
+      "https://www.gw-world.com/si/impresum"
     ]
   },
   {
     "id": "si-preza",
     "slug": "preza",
-    "name": "Preza špedicija in transport d.o.o.",
-    "legalName": "Preza špedicija in transport d.o.o.",
-    "summary": "Domžale company offering truck washing and parking. The supplied freight transport and vehicle storage services still need confirmation.",
+    "name": "Preza d.o.o.",
+    "legalName": "Preza d.o.o.",
+    "summary": "Truck washing, tank and silo cleaning, and commercial vehicle parking in Domžale.",
     "description": "",
     "types": [
-      "Carrier",
-      "Warehouse operator"
+      "Vehicle service provider"
     ],
     "offices": [
       {
         "city": "Domžale",
         "country": "SI",
         "primary": true,
-        "address": "Krumperška ulica 19, Zaboršt",
+        "address": "Krumperška ulica 19",
         "postalCode": "1230",
         "phone": "+38615231246",
-        "email": "office@preza.si",
-        "fax": "+38615411609"
+        "email": "office@preza.si"
       }
     ],
     "services": [
-      "road",
-      "warehouse"
+      "vehicle-services"
     ],
     "coverage": [],
     "capabilities": [],
@@ -307,17 +332,20 @@ export const slovenianCompanies: Company[] = [
     "phone": "+38615231246",
     "whatsapp": "",
     "sourceUrl": "https://preza.si/",
-    "checkedAt": "2026-10-12",
+    "checkedAt": "2026-12-17",
     "tone": "blue",
     "initials": "PR",
     "isSample": false,
     "serviceDetails": [
-      "Bulk cargo transport — supplied, not confirmed",
-      "Vehicle transport — supplied, not confirmed",
-      "Vehicle storage — supplied, not confirmed"
+      "Truck washing",
+      "Internal tank and silo cleaning",
+      "Truck parking"
     ],
-    "listingNote": "Freight services require confirmation. Preza’s current website primarily advertises truck washing, tank cleaning and parking rental. Its address, phone and office@preza.si email are confirmed there. The directory owner supplied the freight services, fax and transport@preza.si contact; that transport email has not been confirmed on the current site.",
-    "additionalSources": []
+    "listingNote": "The company website confirms vehicle cleaning and parking. Freight transport and warehousing require separate confirmation.",
+    "additionalSources": [],
+    "aliases": [
+      "Preza špedicija in transport"
+    ]
   },
   {
     "id": "si-starin-transport",
@@ -346,16 +374,7 @@ export const slovenianCompanies: Company[] = [
       "warehouse",
       "forwarding"
     ],
-    "coverage": [
-      {
-        "service": "road",
-        "countries": [
-          "SI",
-          "DE",
-          "HR"
-        ]
-      }
-    ],
+    "coverage": [],
     "capabilities": [
       "Dangerous goods"
     ],
@@ -364,7 +383,7 @@ export const slovenianCompanies: Company[] = [
     "phone": "+38631319499",
     "whatsapp": "",
     "sourceUrl": "https://starin-transport.si/",
-    "checkedAt": "2026-10-12",
+    "checkedAt": "2026-12-17",
     "tone": "blue",
     "initials": "ST",
     "isSample": false,
@@ -374,7 +393,7 @@ export const slovenianCompanies: Company[] = [
       "ADR dangerous goods transport",
       "Warehousing and freight forwarding"
     ],
-    "listingNote": "The current official website lists Študljanska cesta 104, replacing the supplied Selo pri Ihanu address. The direct logistics contact is Miha Vrabič, +386 31 319 499, miha@starin-transport.si. The website supports the service categories; the specific Slovenia, Germany and Croatia routes were supplied by the directory owner. Confirm current route availability directly.",
+    "listingNote": "The company website confirms the current Domžale office and road transport services. Confirm destination and service availability directly with Starin before booking.",
     "additionalSources": []
   },
   {
@@ -401,24 +420,27 @@ export const slovenianCompanies: Company[] = [
     ],
     "services": [
       "forwarding",
+      "air",
+      "sea",
       "warehouse",
       "customs"
     ],
     "coverage": [],
     "capabilities": [],
-    "website": "https://www.mauriceward.com/",
+    "website": "https://www.mauriceward.com/local-finder/sencur/",
     "email": "slovenia@mauriceward.com",
     "phone": "+38659013725",
     "whatsapp": "",
     "sourceUrl": "https://www.mauriceward.com/local-finder/sencur/",
-    "checkedAt": "2026-10-12",
+    "checkedAt": "2026-12-17",
     "tone": "blue",
     "initials": "MW",
     "isSample": false,
     "serviceDetails": [
       "Global freight forwarding",
       "Warehousing",
-      "Logistics and customs services"
+      "Logistics and customs services",
+      "Šenčur air and sea operations and departmental contacts"
     ],
     "listingNote": "The official Šenčur location page confirms the address, phone and email. The company website describes its freight forwarding, warehousing and customs services. Ask the local team to confirm shipment-specific availability and destinations.",
     "additionalSources": [
@@ -461,8 +483,8 @@ export const slovenianCompanies: Company[] = [
     "email": "info@mediasped.com",
     "phone": "+38641728712",
     "whatsapp": "",
-    "sourceUrl": "https://mediasped.com/en/",
-    "checkedAt": "2026-10-12",
+    "sourceUrl": "https://mediasped.com/en/freight-forwarding-koper/",
+    "checkedAt": "2026-12-17",
     "tone": "blue",
     "initials": "MD",
     "isSample": false,
@@ -473,7 +495,10 @@ export const slovenianCompanies: Company[] = [
       "Customs clearance and warehousing"
     ],
     "listingNote": "Contact details and service categories were checked against Mediašped’s official website. Mediašped is affiliated with the directory operator. Its listing uses the same presentation and ordering as other companies.",
-    "additionalSources": [],
+    "additionalSources": [
+      "https://mediasped.com/en/customs-brokerage-koper/",
+      "https://mediasped.com/en/container-transport-koper/"
+    ],
     "featured": false
   },
   {
@@ -506,23 +531,26 @@ export const slovenianCompanies: Company[] = [
     ],
     "coverage": [],
     "capabilities": [],
-    "website": "https://alpha-polaris.si/",
+    "website": "https://alpha-polaris.si/request-a-quote/",
     "email": "info@apkp.si",
     "phone": "+38641671604",
     "whatsapp": "",
     "sourceUrl": "https://alpha-polaris.si/contact/",
-    "checkedAt": "2026-10-12",
+    "checkedAt": "2026-12-17",
     "tone": "blue",
     "initials": "AP",
     "isSample": false,
     "serviceDetails": [
       "FCL and LCL sea freight",
       "Shipping agency and port coordination",
-      "Inland transport, customs support and storage"
+      "Inland transport, customs support and storage",
+      "Full and shared container shipments (FCL / LCL)",
+      "Forwarding and shipping agency for livestock and sensitive cargo"
     ],
     "listingNote": "Address, mobile and email are published on the official contact page. Service categories follow the company’s own description.",
     "additionalSources": [
-      "https://alpha-polaris.si/company/"
+      "https://alpha-polaris.si/company/",
+      "https://alpha-polaris.si/"
     ],
     "featured": false
   },
@@ -531,7 +559,7 @@ export const slovenianCompanies: Company[] = [
     "slug": "abc-logistika",
     "name": "ABC Logistika d.o.o.",
     "legalName": "ABC Logistika d.o.o.",
-    "summary": "International freight forwarding in Koper, with air freight, customs clearance and cargo handling and storage.",
+    "summary": "Sea freight, customs clearance, and bonded cargo handling and storage from ABC Logistika’s Koper office.",
     "description": "",
     "types": [
       "Freight forwarder"
@@ -549,7 +577,7 @@ export const slovenianCompanies: Company[] = [
     ],
     "services": [
       "forwarding",
-      "air",
+      "sea",
       "customs",
       "warehouse"
     ],
@@ -559,18 +587,21 @@ export const slovenianCompanies: Company[] = [
     "email": "info@abcl.eu",
     "phone": "+38659072761",
     "whatsapp": "",
-    "sourceUrl": "https://abcl.eu/contact-us/",
-    "checkedAt": "2026-10-12",
+    "sourceUrl": "https://abcl.eu/transport/",
+    "checkedAt": "2026-12-17",
     "tone": "blue",
     "initials": "AL",
     "isSample": false,
     "serviceDetails": [
-      "Air freight",
+      "Sea freight and port forwarding",
       "Customs clearance",
-      "Cargo handling and storage"
+      "Bonded cargo handling and storage"
     ],
-    "listingNote": "The official website confirms the Koper address, email, customs and cargo-handling services. The phone and air-freight category were supplied by the directory owner.",
-    "additionalSources": [],
+    "listingNote": "Company service pages document sea freight, customs and cargo handling. Confirm whether the same Slovenian company can arrange air freight for your shipment.",
+    "additionalSources": [
+      "https://abcl.eu/cargo-handling/",
+      "https://abcl.eu/contact-us/"
+    ],
     "featured": false
   },
   {
@@ -590,8 +621,15 @@ export const slovenianCompanies: Company[] = [
         "primary": true,
         "address": "Ankaranska cesta 7",
         "postalCode": "6000",
-        "phone": "+38652927600",
-        "email": "kop-ocean-export@cargomind.com"
+        "phone": "+38652927600"
+      },
+      {
+        "city": "Brnik",
+        "country": "SI",
+        "primary": false,
+        "address": "Zgornji Brnik 130o",
+        "postalCode": "4210",
+        "phone": "+38642927500"
       }
     ],
     "services": [
@@ -602,19 +640,21 @@ export const slovenianCompanies: Company[] = [
     "coverage": [],
     "capabilities": [],
     "website": "https://www.cargomind.com/en/locations/slovenia",
-    "email": "kop-ocean-export@cargomind.com",
+    "email": "",
     "phone": "+38652927600",
     "whatsapp": "",
     "sourceUrl": "https://www.cargomind.com/en/locations/slovenia",
-    "checkedAt": "2026-10-12",
+    "checkedAt": "2026-12-17",
     "tone": "blue",
     "initials": "C(",
     "isSample": false,
     "serviceDetails": [
-      "Ocean freight imports and exports through Koper",
-      "Air freight via Ljubljana airport"
+      "Koper ocean export: kop-ocean-export@cargomind.com",
+      "Koper ocean import: kop-ocean-import@cargomind.com",
+      "Brnik air export: lju-air-export@cargomind.com",
+      "Brnik air import: lju-air-import@cargomind.com"
     ],
-    "listingNote": "The Slovenian location page confirms the office, phone and services. The displayed email is for ocean exports; ocean imports use kop-ocean-import@cargomind.com.",
+    "listingNote": "Cargomind’s Slovenia page lists the ocean desk in Koper and the air freight desk at Brnik, with separate import and export contacts.",
     "additionalSources": [],
     "featured": false
   },
@@ -637,6 +677,15 @@ export const slovenianCompanies: Company[] = [
         "postalCode": "6000",
         "phone": "+38670494468",
         "email": "slovenia@asrlogistic.com"
+      },
+      {
+        "city": "Zgornja Polskava",
+        "country": "SI",
+        "primary": false,
+        "address": "Šolska ulica",
+        "postalCode": "2314",
+        "phone": "+38670494468",
+        "email": "slovenia@asrlogistic.com"
       }
     ],
     "services": [
@@ -648,12 +697,12 @@ export const slovenianCompanies: Company[] = [
     ],
     "coverage": [],
     "capabilities": [],
-    "website": "https://www.asrlogistic.com/",
+    "website": "https://www.asrlogistic.com/slovenia/",
     "email": "slovenia@asrlogistic.com",
     "phone": "+38670494468",
     "whatsapp": "",
     "sourceUrl": "https://www.asrlogistic.com/slovenia/",
-    "checkedAt": "2026-10-12",
+    "checkedAt": "2026-12-17",
     "tone": "blue",
     "initials": "AL",
     "isSample": false,
@@ -661,7 +710,7 @@ export const slovenianCompanies: Company[] = [
       "Road, air and sea freight",
       "Warehousing and door-to-door shipping"
     ],
-    "listingNote": "Koper contact details are confirmed on the official Slovenia page. Service categories reflect the group’s website; ask the local team to confirm availability.",
+    "listingNote": "The official Slovenia page publishes both branch addresses and their shared contact. Confirm local availability of individual modes with the Slovenia team.",
     "additionalSources": [
       "https://www.asrlogistic.com/"
     ],
@@ -699,8 +748,8 @@ export const slovenianCompanies: Company[] = [
     "email": "info@si.ilg-group.com",
     "phone": "+38682058434",
     "whatsapp": "",
-    "sourceUrl": "https://ilg-group.com/en/contactsSloveniaEn.html",
-    "checkedAt": "2026-10-12",
+    "sourceUrl": "https://www.ilg-group.com/en/contactsSloveniaEn.html",
+    "checkedAt": "2026-12-17",
     "tone": "blue",
     "initials": "IA",
     "isSample": false,
@@ -709,7 +758,7 @@ export const slovenianCompanies: Company[] = [
       "Air freight",
       "Project cargo"
     ],
-    "listingNote": "Address, email and phone follow the official Slovenia contact page. Its phone ends in 8434, replacing the supplied 8435. Service categories are advertised by ILG.",
+    "listingNote": "The company’s Slovenia page confirms the Koper address, email and corrected phone. Confirm detailed freight coverage with the local team.",
     "additionalSources": [],
     "featured": false
   },
@@ -744,15 +793,15 @@ export const slovenianCompanies: Company[] = [
     "email": "mgt-koper@trade-logistics.com",
     "phone": "+38656142041",
     "whatsapp": "",
-    "sourceUrl": "https://www.luka-kp.si/storitve-in-terminali/imenik-pristaniske-skupnosti/",
-    "checkedAt": "2026-10-12",
+    "sourceUrl": "https://www.luka-kp.si/storitve-in-terminali/imenik-pristaniske-skupnosti/?IDsk=1&t=1",
+    "checkedAt": "2026-12-17",
     "tone": "blue",
     "initials": "TL",
     "isSample": false,
     "serviceDetails": [
       "Maritime transport logistics"
     ],
-    "listingNote": "Contact details follow Luka Koper’s port-community directory. The supplied number ending in 2040 is listed there as a fax; the phone ends in 2041. A working company website could not be confirmed. Service information was supplied by the directory owner.",
+    "listingNote": "The Koper port community directory publishes the company contact. Confirm individual sea services and destinations with the company. Its own website remains unverified.",
     "additionalSources": [],
     "featured": false
   },
@@ -792,16 +841,19 @@ export const slovenianCompanies: Company[] = [
     "phone": "+38656625320",
     "whatsapp": "",
     "sourceUrl": "https://www.fortrans.si/",
-    "checkedAt": "2026-10-12",
+    "checkedAt": "2026-12-17",
     "tone": "blue",
     "initials": "FT",
     "isSample": false,
     "serviceDetails": [
       "Road, sea, air and rail freight",
-      "Customs representation"
+      "Customs representation",
+      "Sales: sales@fortrans.si",
+      "Operations: ops@fortrans.si"
     ],
     "listingNote": "Company address, operations phone and email are published on the official website. Sales enquiries can also use sales@fortrans.si or +386 5 662 53 21.",
     "additionalSources": [
+      "https://www.fortrans.si/en/about",
       "https://www.fortrans.si/carinsko-posredovanje"
     ],
     "featured": false
@@ -833,12 +885,12 @@ export const slovenianCompanies: Company[] = [
     ],
     "coverage": [],
     "capabilities": [],
-    "website": "https://www.transocean-shipping.com/",
+    "website": "https://www.transocean-shipping.com/company",
     "email": "tos.koper@transocean-shipping.com",
     "phone": "+38659025881",
     "whatsapp": "",
     "sourceUrl": "https://www.transocean-shipping.com/company",
-    "checkedAt": "2026-10-12",
+    "checkedAt": "2026-12-17",
     "tone": "blue",
     "initials": "TS",
     "isSample": false,
@@ -846,7 +898,7 @@ export const slovenianCompanies: Company[] = [
       "Shipping agency",
       "Maritime freight coordination"
     ],
-    "listingNote": "The official Slovenia contact lists the address, email and phone ending in 25881, replacing the supplied 25883. Service categories follow the directory owner’s supplied company information.",
+    "listingNote": "The company’s locations page publishes the Koper office and its freight contact. Confirm specific sea services and inland destinations with the Slovenia team.",
     "additionalSources": [],
     "featured": false
   },
@@ -869,6 +921,15 @@ export const slovenianCompanies: Company[] = [
         "postalCode": "6000",
         "phone": "+38656116165",
         "email": "koper@fms-logistics.com"
+      },
+      {
+        "city": "Ljubljana",
+        "country": "SI",
+        "primary": false,
+        "address": "Šmartinska cesta 53",
+        "postalCode": "1000",
+        "phone": "+38615136150",
+        "email": "ljubljana@fms-logistics.com"
       }
     ],
     "services": [
@@ -876,21 +937,26 @@ export const slovenianCompanies: Company[] = [
     ],
     "coverage": [],
     "capabilities": [],
-    "website": "https://www.fms-logistics.com/en/",
+    "website": "https://www.fms-logistics.com/en/contact/",
     "email": "koper@fms-logistics.com",
     "phone": "+38656116165",
     "whatsapp": "",
     "sourceUrl": "https://www.fms-logistics.com/en/contact/",
-    "checkedAt": "2026-10-12",
+    "checkedAt": "2026-12-17",
     "tone": "blue",
     "initials": "FL",
     "isSample": false,
     "serviceDetails": [
       "Freight forwarding"
     ],
-    "listingNote": "The official contact directory confirms the Koper address, phone and email. The freight-forwarding category was supplied by the directory owner; detailed local services should be confirmed directly.",
+    "listingNote": "Fr. Meyer’s Sohn publishes both the Koper and Ljubljana offices. Confirm the shipment and service scope with the office handling the enquiry.",
     "additionalSources": [],
-    "featured": false
+    "featured": false,
+    "aliases": [
+      "Fr. Meyer’s Sohn",
+      "Fr. Meyers Sohn",
+      "FMS"
+    ]
   },
   {
     "id": "si-frikus-spedicija",
@@ -924,16 +990,17 @@ export const slovenianCompanies: Company[] = [
     "phone": "+38656393145",
     "whatsapp": "",
     "sourceUrl": "https://www.frikus.com/en/contact",
-    "checkedAt": "2026-10-12",
+    "checkedAt": "2026-12-17",
     "tone": "blue",
     "initials": "FŠ",
     "isSample": false,
     "serviceDetails": [
-      "Vehicle transport",
-      "General cargo logistics"
+      "Koper road fleet with flatbeds, car transporters and tankers"
     ],
-    "listingNote": "Koper contact details follow the official Frikus contact page, including its current phone +386 5 639 3145. The website describes group transport services; confirm the local offer with the Koper office.",
-    "additionalSources": [],
+    "listingNote": "FRIKUS publishes its Koper office and local vehicle types. Confirm route availability with the local team.",
+    "additionalSources": [
+      "https://www.frikus.com/en/about-frikus"
+    ],
     "featured": false
   },
   {
@@ -972,16 +1039,17 @@ export const slovenianCompanies: Company[] = [
     "phone": "+38659015597",
     "whatsapp": "",
     "sourceUrl": "https://acl-international.si/",
-    "checkedAt": "2026-10-12",
+    "checkedAt": "2026-12-17",
     "tone": "blue",
     "initials": "AI",
     "isSample": false,
     "serviceDetails": [
       "Road, sea and air transport",
       "Customs brokerage",
-      "Warehousing and supply-chain management"
+      "Warehousing and supply-chain management",
+      "Koper office and headquarters in Kozina"
     ],
-    "listingNote": "Contact details and service categories are published on the official website. Ankaranska cesta 7 is the Koper contact office; the site lists headquarters in Kozina.",
+    "listingNote": "The company lists its Koper contact office at Ankaranska cesta 7 and its headquarters in Kozina, along with road, air and sea logistics services.",
     "additionalSources": [],
     "featured": false
   },
@@ -990,18 +1058,20 @@ export const slovenianCompanies: Company[] = [
     "slug": "dhl-global-forwarding",
     "name": "DHL Global Forwarding",
     "legalName": "DHL Global Forwarding",
-    "summary": "DHL freight forwarding for air, ocean, road and multimodal shipments, with customs support in Slovenia.",
+    "summary": "Slovenian DHL Global Forwarding contact listed for Kranj, with air, ocean and other forwarding services available through the national network.",
     "description": "",
     "types": [
       "Freight forwarder"
     ],
     "offices": [
       {
-        "city": "Koper",
+        "city": "Kranj",
         "country": "SI",
         "primary": true,
         "phone": "+38630603552",
-        "email": "si.info.logistika@dhl.com"
+        "email": "si.info.logistika@dhl.com",
+        "address": "Šuceva 23c",
+        "postalCode": "4000"
       }
     ],
     "services": [
@@ -1019,7 +1089,7 @@ export const slovenianCompanies: Company[] = [
     "phone": "+38630603552",
     "whatsapp": "",
     "sourceUrl": "https://www.dhl.com/si-en/home/global-forwarding.html",
-    "checkedAt": "2026-10-12",
+    "checkedAt": "2026-12-17",
     "tone": "blue",
     "initials": "DG",
     "isSample": false,
@@ -1028,18 +1098,18 @@ export const slovenianCompanies: Company[] = [
       "Road and multimodal transport",
       "Customs services"
     ],
-    "listingNote": "The Koper branch location was supplied by the directory owner; its street address has not been confirmed. Phone and email are the Slovenian contact listed by Luka Koper under the Kranj office, not a verified Koper direct line. Service categories follow DHL’s Slovenian website.",
+    "listingNote": "The Port of Koper community directory associates this phone and email with Kranj. Contact DHL Slovenia to confirm the office or team that handles a Koper shipment.",
     "additionalSources": [
-      "https://www.luka-kp.si/storitve-in-terminali/imenik-pristaniske-skupnosti/"
+      "https://www.luka-kp.si/en/services-terminals/port-community-contacts/"
     ],
     "featured": false
   },
   {
     "id": "si-2hm-logistics",
     "slug": "2hm-logistics",
-    "name": "2HM Logistics d.o.o.",
-    "legalName": "2HM Logistics d.o.o.",
-    "summary": "Koper freight forwarding listing under the supplied 2HM name. Its former website now redirects to Neele-Vat.",
+    "name": "Neele-Vat Logistics d.o.o.",
+    "legalName": "Neele-Vat Logistics, mednarodna špedicija in transport, d.o.o.",
+    "summary": "Freight forwarding from the Neele-Vat office in Koper, formerly 2HM Logistics.",
     "description": "",
     "types": [
       "Freight forwarder"
@@ -1049,7 +1119,10 @@ export const slovenianCompanies: Company[] = [
         "city": "Koper",
         "country": "SI",
         "primary": true,
-        "phone": "+38656393111"
+        "address": "Cesta Marežganskega upora 2",
+        "postalCode": "6000",
+        "phone": "+38656393111",
+        "email": "sales.si@neelevat.com"
       }
     ],
     "services": [
@@ -1057,21 +1130,27 @@ export const slovenianCompanies: Company[] = [
     ],
     "coverage": [],
     "capabilities": [],
-    "website": "https://www.neelevat.com/",
-    "email": "",
+    "website": "https://www.neelevat.com/locations/",
+    "email": "sales.si@neelevat.com",
     "phone": "+38656393111",
     "whatsapp": "",
-    "sourceUrl": "https://2hm-logistics.com/contact/",
-    "checkedAt": "2026-10-12",
+    "sourceUrl": "https://www.neelevat.com/locations/",
+    "checkedAt": "2026-12-17",
     "tone": "blue",
-    "initials": "2L",
+    "initials": "NV",
     "isSample": false,
     "serviceDetails": [
       "Freight forwarding"
     ],
-    "listingNote": "The directory owner supplied the 2HM name, Koper location and phone. The former 2HM website now redirects to Neele-Vat. Current local contact details and the legal company name require confirmation with the company; no unconfirmed email or street address is shown.",
-    "additionalSources": [],
-    "featured": false
+    "listingNote": "Neele-Vat and the Slovenian shipping agents association publish the Koper office details. The profile keeps the former 2HM name for searches.",
+    "additionalSources": [
+      "https://zppas.eu/members/"
+    ],
+    "featured": false,
+    "aliases": [
+      "2HM Logistics",
+      "2HM"
+    ]
   },
   {
     "id": "si-pgs-koper",
@@ -1105,17 +1184,20 @@ export const slovenianCompanies: Company[] = [
     "phone": "+38656104000",
     "whatsapp": "",
     "sourceUrl": "https://www.pacorini.si/",
-    "checkedAt": "2026-10-12",
+    "checkedAt": "2026-12-17",
     "tone": "blue",
     "initials": "PK",
     "isSample": false,
     "serviceDetails": [
       "Commodity handling and warehousing",
-      "Logistics coordination through the Port of Koper"
+      "Logistics coordination through the Port of Koper",
+      "Bonded commodity warehousing in Sežana",
+      "Coffee, metals and polymers handling"
     ],
-    "listingNote": "Services follow PGS Koper’s official website. Address, phone and email are also listed in Luka Koper’s port-community directory.",
+    "listingNote": "The published Sežana facility handles bonded commodity warehousing. Use the Koper company contact to confirm cargo acceptance and warehouse availability.",
     "additionalSources": [
-      "https://www.luka-kp.si/storitve-in-terminali/imenik-pristaniske-skupnosti/"
+      "https://www.pacorini.si/services/warehousing/",
+      "https://www.luka-kp.si/en/services-terminals/port-community-contacts/"
     ],
     "featured": false
   },
@@ -1150,7 +1232,7 @@ export const slovenianCompanies: Company[] = [
     "phone": "+38656635844",
     "whatsapp": "",
     "sourceUrl": "https://www.luka-kp.si/storitve-in-terminali/imenik-pristaniske-skupnosti/",
-    "checkedAt": "2026-10-12",
+    "checkedAt": "2026-12-17",
     "tone": "blue",
     "initials": "DA",
     "isSample": false,
@@ -1158,11 +1240,16 @@ export const slovenianCompanies: Company[] = [
       "Air freight",
       "Sea freight"
     ],
-    "listingNote": "The phone and email match Luka Koper’s port-community directory. Sources list different Koper street addresses, so confirm the current office address before visiting. This company is part of the same group as the DSV Transport and Schenker listings.",
+    "listingNote": "The port directory publishes this Koper Air & Sea contact. The registered and port-listed addresses differ. Confirm the operational address directly before visiting. DSV Road and DSV Contract Logistics are separate Slovenian entities.",
     "additionalSources": [
-      "https://www.dsv.com/en/countries/slovenia"
+      "https://www.dsv.com/en/countries/slovenia",
+      "https://www.bizi.si/DSV-AIR-SEA-D-O-O/maticno-podjetje/"
     ],
-    "featured": false
+    "featured": false,
+    "relatedSlugs": [
+      "dsv-transport",
+      "schenker"
+    ]
   },
   {
     "id": "si-europacific",
@@ -1194,14 +1281,46 @@ export const slovenianCompanies: Company[] = [
       "customs",
       "warehouse"
     ],
-    "coverage": [],
+    "coverage": [
+      {
+        "service": "sea",
+        "countries": [
+          "SI",
+          "CZ",
+          "SK",
+          "AT",
+          "HU",
+          "DE"
+        ]
+      },
+      {
+        "service": "road",
+        "countries": [
+          "AT",
+          "HU",
+          "SK",
+          "DE"
+        ]
+      },
+      {
+        "service": "forwarding",
+        "countries": [
+          "SI",
+          "CZ",
+          "SK",
+          "AT",
+          "HU",
+          "DE"
+        ]
+      }
+    ],
     "capabilities": [],
     "website": "https://www.europacific.com/",
     "email": "info@europacific.com",
     "phone": "+38656626380",
     "whatsapp": "",
     "sourceUrl": "https://www.europacific.com/en/contact",
-    "checkedAt": "2026-10-12",
+    "checkedAt": "2026-12-17",
     "tone": "blue",
     "initials": "ED",
     "isSample": false,
@@ -1209,10 +1328,415 @@ export const slovenianCompanies: Company[] = [
       "FCL containers and LCL groupage",
       "Road FTL / LTL and rail transport",
       "Air freight",
-      "Customs clearance and warehousing"
+      "Customs clearance and warehousing",
+      "Asia–Koper FCL and LCL forwarding with inland delivery to Czechia and Slovakia",
+      "Contact Koper for ocean freight and customs. Contact Domžale for air freight."
     ],
-    "listingNote": "The official contact page confirms the Koper address, main phone and email and lists the service departments. Air freight enquiries are handled by the Domžale office.",
-    "additionalSources": [],
+    "listingNote": "Coverage reflects the company’s published Koper forwarding and road offers. The ocean entries include inland delivery after sea transport. Confirm the handover and cargo acceptance with the Koper team.",
+    "additionalSources": [
+      "https://www.europacific.com/en/lanes/asia-to-czechia-via-koper",
+      "https://www.europacific.com/en/lanes/asia-to-slovakia-via-koper",
+      "https://www.europacific.com/en/services/lcl-from-asia-via-koper",
+      "https://www.europacific.com/en/services/road-transport"
+    ],
     "featured": false
+  },
+  {
+    "id": "si-seg-koper",
+    "slug": "seg-koper",
+    "name": "SEG Koper d.o.o.",
+    "legalName": "SEG Koper d.o.o.",
+    "summary": "Neutral Koper freight forwarder offering FCL and LCL shipping, customs clearance and inland logistics.",
+    "description": "",
+    "types": [
+      "Freight forwarder"
+    ],
+    "offices": [
+      {
+        "city": "Koper",
+        "country": "SI",
+        "primary": true,
+        "address": "Ankaranska cesta 7b",
+        "postalCode": "6000",
+        "phone": "+38659337361"
+      }
+    ],
+    "services": [
+      "forwarding",
+      "sea",
+      "road",
+      "rail",
+      "air",
+      "customs",
+      "warehouse"
+    ],
+    "coverage": [
+      {
+        "service": "forwarding",
+        "countries": [
+          "SI",
+          "AT",
+          "DE",
+          "IT",
+          "HU",
+          "CZ",
+          "SK",
+          "PL",
+          "HR"
+        ]
+      },
+      {
+        "service": "sea",
+        "countries": [
+          "SI",
+          "AT",
+          "DE",
+          "IT",
+          "HU",
+          "CZ",
+          "SK",
+          "PL",
+          "HR"
+        ]
+      },
+      {
+        "service": "rail",
+        "countries": [
+          "AT",
+          "DE",
+          "HU",
+          "CZ",
+          "SK",
+          "PL"
+        ]
+      },
+      {
+        "service": "road",
+        "countries": [
+          "AT",
+          "DE",
+          "HU",
+          "CZ",
+          "SK",
+          "PL"
+        ]
+      }
+    ],
+    "capabilities": [],
+    "website": "https://seg.si/company/",
+    "email": "",
+    "phone": "+38659337361",
+    "whatsapp": "",
+    "sourceUrl": "https://seg.si/company/",
+    "checkedAt": "2026-12-17",
+    "tone": "blue",
+    "initials": "SEG",
+    "isSample": false,
+    "serviceDetails": [
+      "FCL and LCL shipping via Koper",
+      "Rail and road connections to Prague, Bratislava and Wrocław",
+      "Bonded warehousing near Koper"
+    ],
+    "listingNote": "SEG publishes Central European coverage and named road and rail hubs. Compare the final trucking and handling scope with the company.",
+    "additionalSources": [
+      "https://seg.si/",
+      "https://seg.si/services/land-transport/"
+    ]
+  },
+  {
+    "id": "si-tpg-express",
+    "slug": "tpg-express",
+    "name": "TPG Express d.o.o.",
+    "legalName": "TPG Express d.o.o.",
+    "summary": "Forwarding and consolidation at Koper, with FCL, LCL, customs and inland distribution across Central Europe.",
+    "description": "",
+    "types": [
+      "Freight forwarder"
+    ],
+    "offices": [
+      {
+        "city": "Koper",
+        "country": "SI",
+        "primary": true,
+        "address": "Vojkovo nabrežje 30a",
+        "postalCode": "6000"
+      }
+    ],
+    "services": [
+      "forwarding",
+      "sea",
+      "road",
+      "air",
+      "customs",
+      "warehouse"
+    ],
+    "coverage": [
+      {
+        "service": "forwarding",
+        "countries": [
+          "SI",
+          "AT",
+          "HU",
+          "DE",
+          "IT",
+          "HR",
+          "CZ",
+          "SK",
+          "PL"
+        ]
+      },
+      {
+        "service": "sea",
+        "countries": [
+          "SI",
+          "AT",
+          "HU",
+          "DE",
+          "IT",
+          "HR",
+          "CZ",
+          "SK",
+          "PL"
+        ]
+      }
+    ],
+    "capabilities": [],
+    "website": "https://expressglobal.com/global-presence/tpg-express-slovenia",
+    "email": "",
+    "phone": "",
+    "whatsapp": "",
+    "sourceUrl": "https://expressglobal.com/global-presence/tpg-express-slovenia",
+    "checkedAt": "2026-12-17",
+    "tone": "blue",
+    "initials": "TPG",
+    "isSample": false,
+    "serviceDetails": [
+      "Koper FCL and LCL consolidation",
+      "Inland routes to Czechia, Slovakia and southern Poland",
+      "Customs brokerage and warehousing"
+    ],
+    "listingNote": "The local office publishes Koper services to Czechia, Slovakia and southern Poland. German and Italian coverage also has regional scope.",
+    "additionalSources": [
+      "https://tpg-express.com/global-presence"
+    ]
+  },
+  {
+    "id": "si-intereuropa",
+    "slug": "intereuropa",
+    "name": "Intereuropa d.d.",
+    "legalName": "Intereuropa d.d.",
+    "summary": "Koper-based logistics provider offering ocean freight, port forwarding and customs clearance.",
+    "description": "",
+    "types": [
+      "Freight forwarder"
+    ],
+    "offices": [
+      {
+        "city": "Koper",
+        "country": "SI",
+        "primary": true
+      }
+    ],
+    "services": [
+      "forwarding",
+      "sea",
+      "road",
+      "rail",
+      "customs"
+    ],
+    "coverage": [],
+    "capabilities": [],
+    "website": "https://www.intereuropa.si/en/services/seaferight",
+    "email": "",
+    "phone": "",
+    "whatsapp": "",
+    "sourceUrl": "https://www.intereuropa.si/en/services/seaferight",
+    "checkedAt": "2026-12-17",
+    "tone": "blue",
+    "initials": "IE",
+    "isSample": false,
+    "serviceDetails": [
+      "FCL and LCL containers through Koper",
+      "Port forwarding and customs clearance",
+      "Onward inland transport"
+    ],
+    "listingNote": "Intereuropa publishes a Koper ocean freight operation, including container services and onward intermodal coordination.",
+    "additionalSources": [
+      "https://www.intereuropa.si/en/services/seaferight/containers"
+    ]
+  },
+  {
+    "id": "si-alfa-sp",
+    "slug": "alfa-sp",
+    "name": "ALFA SP d.o.o.",
+    "legalName": "ALFA SP d.o.o.",
+    "summary": "Freight forwarding and customs support through Koper port and Ljubljana Airport.",
+    "description": "",
+    "types": [
+      "Freight forwarder"
+    ],
+    "offices": [
+      {
+        "city": "Koper",
+        "country": "SI",
+        "primary": true
+      },
+      {
+        "city": "Brnik",
+        "country": "SI",
+        "primary": false,
+        "address": "Zgornji Brnik 130a",
+        "postalCode": "4210"
+      }
+    ],
+    "services": [
+      "forwarding",
+      "sea",
+      "road",
+      "air",
+      "customs"
+    ],
+    "coverage": [],
+    "capabilities": [],
+    "website": "https://alfasp.eu/en/freight-forwarder-koper/",
+    "email": "",
+    "phone": "",
+    "whatsapp": "",
+    "sourceUrl": "https://alfasp.eu/en/freight-forwarder-koper/",
+    "checkedAt": "2026-12-17",
+    "tone": "blue",
+    "initials": "ASP",
+    "isSample": false,
+    "serviceDetails": [
+      "Sea freight FCL and LCL",
+      "Air freight and customs support at Brnik"
+    ],
+    "listingNote": "The official company pages distinguish Koper sea freight and the Brnik air and customs office.",
+    "additionalSources": [
+      "https://alfasp.eu/en/kontakt/"
+    ]
+  },
+  {
+    "id": "si-rcm-koper",
+    "slug": "rcm-koper",
+    "name": "RCM d.o.o.",
+    "legalName": "RCM d.o.o.",
+    "summary": "Port customs brokerage, transit documentation and cargo handling through RCM’s Koper branch.",
+    "description": "",
+    "types": [
+      "Customs broker",
+      "Freight forwarder"
+    ],
+    "offices": [
+      {
+        "city": "Koper",
+        "country": "SI",
+        "primary": true,
+        "address": "Ankaranska cesta 7b",
+        "postalCode": "6000",
+        "phone": "+38656638032"
+      }
+    ],
+    "services": [
+      "customs",
+      "forwarding"
+    ],
+    "coverage": [],
+    "capabilities": [],
+    "website": "https://www.rcm.si/en/Where-to-find-us/Koper-branch",
+    "email": "",
+    "phone": "+38656638032",
+    "whatsapp": "",
+    "sourceUrl": "https://www.rcm.si/en/Where-to-find-us/Koper-branch",
+    "checkedAt": "2026-12-17",
+    "tone": "blue",
+    "initials": "RCM",
+    "isSample": false,
+    "serviceDetails": [
+      "Import, export and transit brokerage",
+      "Container stuffing and stripping at Koper"
+    ],
+    "listingNote": "The operator publishes its local customs office and the services it handles in Koper.",
+    "additionalSources": []
+  },
+  {
+    "id": "si-cargo-partner",
+    "slug": "cargo-partner",
+    "name": "cargo-partner d.o.o.",
+    "legalName": "cargo-partner d.o.o.",
+    "summary": "International freight forwarding from the cargo-partner branch in Koper.",
+    "description": "",
+    "types": [
+      "Freight forwarder"
+    ],
+    "offices": [
+      {
+        "city": "Koper",
+        "country": "SI",
+        "primary": true
+      }
+    ],
+    "services": [
+      "forwarding",
+      "sea"
+    ],
+    "coverage": [],
+    "capabilities": [],
+    "website": "https://www.cargo-partner.com/sl/lokacije/koper",
+    "email": "",
+    "phone": "",
+    "whatsapp": "",
+    "sourceUrl": "https://www.cargo-partner.com/sl/lokacije/koper",
+    "checkedAt": "2026-12-17",
+    "tone": "blue",
+    "initials": "CP",
+    "isSample": false,
+    "serviceDetails": [],
+    "listingNote": "The company’s location finder identifies its Koper office. Confirm the scope of local handling when requesting a quote.",
+    "additionalSources": []
+  },
+  {
+    "id": "si-fersped",
+    "slug": "fersped",
+    "name": "Fersped d.o.o.",
+    "legalName": "Fersped d.o.o.",
+    "summary": "Slovenian freight forwarder with a published office in Koper and an air freight contact at Ljubljana Airport.",
+    "description": "",
+    "types": [
+      "Freight forwarder"
+    ],
+    "offices": [
+      {
+        "city": "Koper",
+        "country": "SI",
+        "primary": true
+      },
+      {
+        "city": "Brnik",
+        "country": "SI",
+        "primary": false
+      }
+    ],
+    "services": [
+      "forwarding",
+      "sea",
+      "air"
+    ],
+    "coverage": [],
+    "capabilities": [],
+    "website": "https://fersped.si/en/contact/",
+    "email": "",
+    "phone": "",
+    "whatsapp": "",
+    "sourceUrl": "https://fersped.si/en/contact/",
+    "checkedAt": "2026-12-17",
+    "tone": "blue",
+    "initials": "FS",
+    "isSample": false,
+    "serviceDetails": [],
+    "listingNote": "Confirm which Fersped office handles your shipment. The operator publishes its Koper office and Ljubljana Airport lists the air freight contact.",
+    "additionalSources": [
+      "https://b2b.lju-airport.si/en/cargo/partners/freight-forwarders/"
+    ]
   }
 ].map(record => companySchema.parse(record));

@@ -18,7 +18,6 @@ import logo16 from "../assets/company-logos/europacific.png?url&no-inline";
 import logo17 from "../assets/company-logos/dsv-transport.svg?url&no-inline";
 import logo18 from "../assets/company-logos/cargomind.svg?url&no-inline";
 import logo19 from "../assets/company-logos/mediasped.webp?url&no-inline";
-import logo20 from "../assets/company-logos/2hm-logistics.gif?url&no-inline";
 import logo21 from "../assets/company-logos/transocean-shipping.svg?url&no-inline";
 
 // Original brand assets and provenance: src/assets/company-logos/SOURCES.md.
@@ -43,7 +42,6 @@ export const companyLogos: Record<string, { src: string; background: "light" | "
   "dsv-transport": { src: logo17, background: "light" },
   "cargomind": { src: logo18, background: "dark" },
   "mediasped": { src: logo19, background: "light" },
-  "2hm-logistics": { src: logo20, background: "light" },
   "transocean-shipping": { src: logo21, background: "light" },
   "dsv-air-sea": { src: logo17, background: "light" },
   "schenker": { src: logo17, background: "light", label: "DSV group — Schenker is now part of DSV" },
