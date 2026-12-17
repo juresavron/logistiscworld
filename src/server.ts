@@ -1,6 +1,6 @@
 import { createStartHandler, defaultStreamHandler } from "@tanstack/react-start/server";
 import { recordPageView } from "./server/traffic.server";
-import { readRecentMediaSpedVisit } from "./server/analytics-report.server";
+import { readMediaSpedVisitRank, readRecentMediaSpedVisit } from "./server/analytics-report.server";
 import { editionForHost } from "./i18n/editions";
 const handler = createStartHandler(defaultStreamHandler);
 export default {
@@ -10,6 +10,24 @@ export default {
     if (url.pathname === "/_analytics") {
       try { const {env}=await import("cloudflare:workers"); return recordPageView(request,env.REFERRALS,env.PUBLIC_INDEXING_ENABLED === "true"); }
       catch { return recordPageView(request); }
+    }
+    if (url.pathname === "/_profile-visits") {
+      const headers = { "Cache-Control": "public, max-age=3600", "X-Robots-Tag": "noindex, nofollow" };
+      if (request.method !== "GET" || !edition) return new Response(null, { status: 404, headers });
+      try {
+        const { env } = await import("cloudflare:workers");
+        if (env.PUBLIC_INDEXING_ENABLED !== "true") return Response.json(null, { headers });
+        const key = new Request(`${edition.origin}/_profile-visits`);
+        const cache = await caches.open("freight-profile-visits");
+        const cached = await cache.match(key);
+        if (cached) return cached;
+        const rank = await readMediaSpedVisitRank(edition, statement => env.ANALYTICS_SQL.query(statement));
+        const response = Response.json(rank, { headers });
+        await cache.put(key, response.clone());
+        return response;
+      } catch {
+        return Response.json(null, { status: 503, headers: { ...headers, "Cache-Control": "no-store" } });
+      }
     }
     if (url.pathname === "/_activity") {
       const headers={"Cache-Control":"public, max-age=60", "X-Robots-Tag":"noindex, nofollow"};

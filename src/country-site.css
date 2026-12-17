@@ -572,3 +572,32 @@
   align-items: center;
   gap: .25rem;
 }
+
+.country-site .directory-results .company-card.freight-record--mediasped {
+  border-color: #d7a552;
+  background: linear-gradient(160deg, #fff8e9, #fff 42%);
+  box-shadow: inset 0 3px #d7a552;
+}
+.country-site .directory-results .company-card.freight-record--mediasped:hover,
+.country-site .directory-results .company-card.freight-record--mediasped:focus-within {
+  border-color: #b77824;
+  box-shadow: inset 0 3px #b77824;
+}
+.record-visit-badge {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  margin-bottom: 10px;
+  padding: 5px 9px;
+  border: 1px solid #e6bf79;
+  border-radius: 6px;
+  background: #ffedc5;
+  color: #693e13;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.record-visit-badge svg { flex: 0 0 auto; }
+.record-visit-window { font-weight: 500; }
+.record-visit-window::before { content: "·"; padding-inline-end: 6px; }

@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { analyticsFilterSchema, emptyAnalytics, type AnalyticsFilters, type AnalyticsReport } from "../domain/analytics";
-import { editions } from "../i18n/editions";
+import { analyticsFilterSchema, analyticsWindow, emptyAnalytics, type AnalyticsFilters, type AnalyticsReport } from "../domain/analytics";
+import { editions, type Edition } from "../i18n/editions";
 
 // This query surface is private and accepts only our fixed statements, never client-supplied SQL.
 export type QueryAnalytics = (statement: {query: string; params: Record<string, string>}) => Promise<{data: Record<string, unknown>[]} >;
@@ -46,4 +46,18 @@ export async function readRecentMediaSpedVisit(query: QueryAnalytics, now = new 
   if (!Number.isFinite(timestamp) || timestamp>now.getTime() || timestamp<now.getTime()-6*3600000) return null;
   // Expose only a rounded activity time, with no visitor information.
   return {viewedAt:new Date(Math.floor(timestamp/60000)*60000).toISOString()};
+}
+
+export async function readMediaSpedVisitRank(edition: Edition, query: QueryAnalytics, now = new Date()) {
+  const profile = "/companies/mediasped";
+  const { data } = await query({
+    query: `SELECT blob2 AS label, SUM(double1) AS value FROM ${table}
+      WHERE ${hostSql} AND (${localeSql}) = $locale AND blob1 = 'page_view'
+        AND blob2 LIKE '/companies/%' AND timestamp >= $start AND timestamp <= $end
+      GROUP BY blob2 ORDER BY value DESC, CASE WHEN blob2 = $profile THEN 0 ELSE 1 END LIMIT 2`,
+    params: { ...analyticsWindow(30, now), locale: edition.locale, profile },
+  });
+  const [first, second] = z.array(rankRow).parse(data);
+  if (!first || first.label !== profile || first.value <= 0) return null;
+  return first.value === second?.value ? "joint-first" : "first";
 }
